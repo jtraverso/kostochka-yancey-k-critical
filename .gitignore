@@ -1,0 +1,11 @@
+.lake/
+*.olean
+*.ilean
+.env
+.env.*
+hc.sh
+deps_build.log
+checks/
+build.log
+_*.lean
+papers/
