@@ -1,0 +1,20 @@
+{
+  "challenge_module": "KYGeneralChallenge",
+  "solution_module": "KYGeneralSolution",
+  "theorem_names": [
+    "KYGeneralThm.kostochka_yancey_int",
+    "KYGeneralThm.kostochka_yancey",
+    "KYGeneralThm.colorable_of_sparse",
+    "KYGeneralThm.isCritical_top",
+    "KYGeneralThm.top_attains"
+  ],
+  "definition_names": [
+    "KYGeneralThm.IsCritical"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

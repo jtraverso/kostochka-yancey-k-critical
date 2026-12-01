@@ -417,7 +417,7 @@ theorem MinCx.false6 (hG : MinCx k G) (hk6 : 6 ≤ k) : False := by
       have hcnt : #H1n + nb G v H0 = k - 1 := by
         have h1 : nb G v H0 = #((univ.filter (G.Adj v)).filter fun w => nb G w univ = k) := by
           rw [nb_eq_card]; congr 1; ext w; simp [H0, and_comm]
-        have h2 := filter_card_add_filter_neg_card_eq_card (s := univ.filter (G.Adj v))
+        have h2 := card_filter_add_card_filter_not (s := univ.filter (G.Adj v))
           (fun w => nb G w univ = k)
         have h3 : (univ.filter (G.Adj v)).filter (fun w => ¬ nb G w univ = k) = H1n := by
           ext w; simp only [H1n, mem_filter, mem_univ, true_and]

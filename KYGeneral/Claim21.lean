@@ -187,7 +187,7 @@ lemma twins_replT_gt {x y : V} (hns : ¬ SameN G x y) (hc : #(clu G y) ≤ #(clu
   set AH := univ.filter fun q : V × V => IsTwin H q.1 q.2
   set Q1 := AG.filter fun q => q.1 ≠ y ∧ q.2 ≠ y
   set Q2 := AG.filter fun q => ¬ (q.1 ≠ y ∧ q.2 ≠ y)
-  have h12 : #Q1 + #Q2 = #AG := filter_card_add_filter_neg_card_eq_card _
+  have h12 : #Q1 + #Q2 = #AG := card_filter_add_card_filter_not _
   have hyx : y ∉ clu G x := fun h => hns (mem_clu.1 h)
   have hQ2 : Q2 ⊆ ((clu G y).erase y).image (fun t => (y, t)) ∪
       ((clu G y).erase y).image (fun t => (t, y)) := by
@@ -272,7 +272,6 @@ theorem MinCx.claim21 (hG : MinCx k G) {x y : V} (hxy : G.Adj x y) (hx : nb G x 
       split_ifs with h
       · exact h
       · push Not at h; rw [← h]; exact (hφ' y (mem_univ _) x (mem_univ _) hHyx)
-    apply hG.not_propCol (fun v => if v = y then cy else if v = x then cx else φ' v)
     have key : ∀ w, w ≠ x → w ≠ y → G.Adj x w → cx ≠ φ' w := by
       intro w hwx hwy hxw
       have h1 : φ' x ≠ φ' w := hφ' x (mem_univ _) w (mem_univ _) ((replT_adj_of_ne hyx' hwy).2 hxw)
@@ -281,20 +280,34 @@ theorem MinCx.claim21 (hG : MinCx k G) {x y : V} (hxy : G.Adj x y) (hx : nb G x 
     have key2 : ∀ w, w ≠ x → w ≠ y → G.Adj y w → φ' w ≠ cy := by
       intro w hwx _ hyw
       exact hcy w (mem_erase.2 ⟨hwx, mem_filter.2 ⟨mem_univ _, hyw⟩⟩)
+    set f : V → Fin (k - 1) := fun v => if v = y then cy else if v = x then cx else φ' v with hf
+    have fy : f y = cy := by simp [hf]
+    have fx : f x = cx := by simp [hf, hyx']
+    have fo : ∀ w, w ≠ x → w ≠ y → f w = φ' w := by
+      intro w h1 h2; simp [hf, h1, h2]
+    apply hG.not_propCol f
     intro s _ t _ hst
-    by_cases hs1 : s = y <;> by_cases hs2 : s = x <;> by_cases ht1 : t = y <;>
-      by_cases ht2 : t = x <;> simp only [hs1, hs2, ht1, ht2, if_true, if_false]
-    all_goals first
-      | (subst_vars; exact absurd hst G.irrefl)
-      | (subst_vars; exact absurd rfl hyx')
-      | skip
-    · subst hs1; subst ht2; exact hcxy.symm
-    · subst hs1; exact (key2 t ht2 ht1 hst).symm
-    · subst hs2; subst ht1; exact hcxy
-    · subst hs2; exact key t ht2 ht1 hst
-    · subst ht1; exact key2 s hs2 hs1 hst.symm
-    · subst ht2; exact (key s hs2 hs1 hst.symm).symm
-    · exact hφ' s (mem_univ _) t (mem_univ _) ((replT_adj_of_ne hs1 ht1).2 hst)
+    by_cases hsy : s = y
+    · rw [hsy, fy]
+      rw [hsy] at hst
+      by_cases htx : t = x
+      · rw [htx, fx]; exact hcxy.symm
+      · have hty : t ≠ y := fun h => G.irrefl (h ▸ hst)
+        rw [fo t htx hty]; exact (key2 t htx hty hst).symm
+    by_cases hsx : s = x
+    · rw [hsx, fx]
+      rw [hsx] at hst
+      by_cases hty : t = y
+      · rw [hty, fy]; exact hcxy
+      · have htx : t ≠ x := fun h => G.irrefl (h ▸ hst)
+        rw [fo t htx hty]; exact key t htx hty hst
+    rw [fo s hsx hsy]
+    by_cases hty : t = y
+    · rw [hty, fy]; rw [hty] at hst; exact key2 s hsx hsy hst.symm
+    by_cases htx : t = x
+    · rw [htx, fx]; rw [htx] at hst; exact (key s hsx hsy hst.symm).symm
+    rw [fo t htx hty]
+    exact hφ' s (mem_univ _) t (mem_univ _) ((replT_adj_of_ne hsy hty).2 hst)
 
 /-- **Claim 21**, second part: the vertex with the smaller cluster has no twin. -/
 theorem MinCx.claim21_card (hG : MinCx k G) {x y : V} (hxy : G.Adj x y)

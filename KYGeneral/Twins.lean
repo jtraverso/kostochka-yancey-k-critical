@@ -165,6 +165,7 @@ theorem MinCx.unique_clique (hG : MinCx k G) {X Y : Finset V} (hX : IsKc k G X) 
     exact hne (eq_of_subset_of_card_le hsub (by rw [hX.1, hY.1])).symm
   have hcU : #(X ∪ Y) = #X + #(Y \ X) := by
     rw [← card_union_of_disjoint disjoint_sdiff, union_sdiff_self_eq_union]
+  have hX1 := hX.1
   have h1 : #(Y \ X) = 1 := by have := card_pos.2 hYX; omega
   obtain ⟨y0, hy0⟩ := card_eq_one.1 h1
   have hy0Y : y0 ∈ Y := (mem_sdiff.1 (hy0 ▸ mem_singleton_self y0 : y0 ∈ Y \ X)).1
@@ -260,7 +261,8 @@ theorem MinCx.claim18 (hG : MinCx k G) {x y : V} (hxy : x ≠ y) (hx : nb G x un
       calc 1 ≤ nb G x T := by
             rw [nb_eq_card]; exact card_pos.2 ⟨a, mem_filter.2 ⟨haT, hxa⟩⟩
         _ ≤ ∑ u ∈ {x, y}, nb G u T := single_le_sum (fun _ _ => Nat.zero_le _) (by simp)
-    simp at h1 ⊢
+    rw [← hH] at h1
+    simp only [List.length_singleton] at h1
     omega
   have hpotH : ∀ S : Finset V, S.Nonempty → thr k < pot k H S := by
     intro S hS
@@ -302,7 +304,7 @@ theorem MinCx.claim18 (hG : MinCx k G) {x y : V} (hxy : x ≠ y) (hx : nb G x un
     rw [card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_fin]
     have := card_image_le (s := X') (f := φ)
     omega
-  obtain ⟨cx, hcx, cy, hcy, hcxy, hcxa, hcyb⟩ := two_sdr F hF hab
+  obtain ⟨cx, hcx, cy, hcy, hcxy, hcxa, hcyb⟩ := two_sdr F hF hφab
   have hfree : ∀ c ∈ F, ∀ w ∈ X', φ w ≠ c := by
     intro c hc w hw he
     exact (mem_sdiff.1 hc).2 (mem_image.2 ⟨w, hw, he⟩)
@@ -346,7 +348,7 @@ theorem MinCx.claim20 (hG : MinCx k G) {v : V} (hv : nb G v univ = k - 1) {X : F
         refine hX.2.insert fun w hw htw => ?_
         by_cases hwv : w = v
         · rw [hwv]; exact hvu.symm
-        · exact (hs.adj_iff (Ne.symm htw) hwv).1 (hX.2 hvX hw (Ne.symm hwv))
+        · exact (hs.adj_iff hwv (Ne.symm htw)).1 (hX.2 hvX hw (Ne.symm hwv))
       have hp := pot_of_isClique G (k := k) hcl
       rw [card_insert_of_notMem huX, hX.1] at hp
       have := hG.pot_gt_thr (insert_nonempty t X)
@@ -355,7 +357,7 @@ theorem MinCx.claim20 (hG : MinCx k G) {v : V} (hv : nb G v univ = k - 1) {X : F
       nlinarith
     have hvt : G.Adj v t := hs.adj (Ne.symm htv)
     rcases (hu t).1 hvt with ⟨htX, -⟩ | rfl
-    · exact ⟨htX, (hs.adj_iff (G.ne_of_adj hvu).symm htu).1 hvu |>.symm⟩
+    · exact ⟨htX, ((hs.adj_iff (G.ne_of_adj hvu).symm (Ne.symm htu)).1 hvu).symm⟩
     · exact absurd rfl htu
   by_contra hcon
   push Not at hcon

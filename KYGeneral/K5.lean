@@ -322,7 +322,7 @@ theorem MinCx.false5 (hG : MinCx 5 G) : False := by
       obtain ⟨hb1, hb2⟩ := mem_filter.1 hb
       exact hG.claim25a hX (mem_of_mem_erase ha1) (mem_of_mem_erase hb1) hab
         (by have := hdeg a; omega) (by have := hdeg b; omega)
-    have hsplit := filter_card_add_filter_neg_card_eq_card (s := X.erase v)
+    have hsplit := card_filter_add_card_filter_not (s := X.erase v)
       (fun u => 5 ≤ nb G u univ)
     refine ⟨by omega, fun hv4 => ?_⟩
     have : #((X.erase v).filter fun u => ¬ 5 ≤ nb G u univ) = 0 := by

@@ -1,0 +1,70 @@
+jobassign pid=35700 limit=10000MB: ok
+=== KYGeneral.Claim17 08:50:44
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  [Fintype V]
+  omit [Fintype V] in theorem ...
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+  [Fintype V]
+  omit [Fintype V] in theorem ...
+exit 0
+=== KYGeneral.Twins 08:51:41
+KYGeneral/Twins.lean:168:55: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  c ≥ 2
+  b ≥ 0
+  b + c ≥ 0
+  a ≥ 4
+  a - b - c ≥ 0
+where
+ a := ↑k
+ b := ↑(#X)
+ c := ↑(#(Y \ X))
+KYGeneral/Twins.lean:262:83: error: `simp` made no progress
+KYGeneral/Twins.lean:264:4: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  h ≥ 0
+  g ≥ 0
+  f ≥ 1
+  e ≥ 0
+  d ≥ 0
+  d - g ≥ -2
+  d + e + 2*f ≥ 0
+  d + e + 2*f - h ≤ 0
+  c ≥ 4
+where
+ c := ↑k
+ d := ↑(dsum G T)
+ e := ↑(dsum G {x, y})
+ f := ↑(cross G T {x, y})
+ g := ↑(dsum (addPairs G T [(a, b)]) univ)
+ h := ↑(dsum H univ)
+KYGeneral/Twins.lean:305:62: error: Application type mismatch: The argument
+  hab
+has type
+  a ≠ b
+but is expected to have type
+  ?m.1134 ≠ ?m.1135
+in the application
+  two_sdr F hF hab
+KYGeneral/Twins.lean:349:37: error: Application type mismatch: The argument
+  htw
+has type
+  t ≠ w
+but is expected to have type
+  v ≠ ?m.199
+in the application
+  Ne.symm htw
+KYGeneral/Twins.lean:358:53: error: Application type mismatch: The argument
+  htu
+has type
+  t ≠ u
+but is expected to have type
+  u ≠ t
+in the application
+  SameN.adj_iff hs (Ne.symm (SimpleGraph.ne_of_adj G hvu)) htu
+exit 1
+FAILED KYGeneral.Twins

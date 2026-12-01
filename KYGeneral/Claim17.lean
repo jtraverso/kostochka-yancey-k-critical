@@ -84,7 +84,8 @@ lemma pairs_greedy (U : Finset V) : ∀ (i : ℕ) (w : V → ℕ), 2 * i ≤ ∑
     have := sum_congr rfl fun u (_ : u ∈ U) => hpt u
     rw [sum_add_distrib, sum_add_distrib, sum_ite_eq, sum_ite_eq, if_pos hu1, if_pos hu2U]
       at this
-    rw [← this]
+    have e : U.sum w = W := hWdef.symm
+    omega
   have hW' : 2 * i ≤ ∑ u ∈ U, w' u := by omega
   have hmax' : ∀ u ∈ U, w' u + i ≤ ∑ u ∈ U, w' u := by
     intro x hx
@@ -228,82 +229,82 @@ lemma dsum_addPairs_small (R U : Finset V) (P : List (V × V)) (h : #(U ∩ R) �
     · simp [show #(U ∩ R) = 1 by omega]
   omega
 
-private lemma claim17_core (hG : MinCx k G) {R : Finset V} (hR : R ≠ univ) (h2 : 2 ≤ #R)
+/-- Step 1 of Claim 17: a minimizer that is not a `(k-1)`-clique has at least `k` vertices. -/
+lemma c17_card (hG : MinCx k G) {R : Finset V} (h2 : 2 ≤ #R)
     (hpot : pot k G R ≤ 2 * ((k : ℤ) - 2) * ((k : ℤ) - 1))
-    (hmin : ∀ W : Finset V, W ≠ univ → 2 ≤ #W → pot k G R ≤ pot k G W) :
-    #R = k - 1 ∧ G.IsClique (R : Set V) := by
+    (hnot : ¬ (#R = k - 1 ∧ G.IsClique (R : Set V))) : k ≤ #R := by
   have hk := hG.hk
-  have hk' : (4 : ℤ) ≤ k := by exact_mod_cast hk
-  by_contra hnot
-  -- Step 1: `|R| ≥ k`
-  have hcardk : k ≤ #R := by
-    by_contra hlt
-    push Not at hlt
-    have hcl := pot_ge_clique G (k := k) (by omega) R
-    rcases Nat.lt_or_ge #R (k - 1) with hl | hl
-    · have hj : (#R : ℤ) ≤ (k : ℤ) - 2 := by
-        have : #R + 2 ≤ k := by omega
-        have : ((#R + 2 : ℕ) : ℤ) ≤ k := by exact_mod_cast this
-        push_cast at this; linarith
-      have := potK_gt_two (k := k) hk (j := #R) (by exact_mod_cast h2) hj
-      unfold potK at this; linarith
-    · have hR1 : #R = k - 1 := by omega
-      apply hnot ⟨hR1, isClique_of_pot_le G (by omega) ?_⟩
-      have hc : (#R : ℤ) = (k : ℤ) - 1 := by rw [hR1]; push_cast [show 1 ≤ k by omega]; ring
-      rw [hc]; have := potK_pred k; unfold potK at this; linarith
-  -- Step 2: the integer `i`
-  have hgt := hG.pot_gt_cA hR h2
-  rw [cA_eq] at hgt
-  set d : ℤ := 2 * ((k : ℤ) - 1) with hd
-  have hdpos : 0 < d := by rw [hd]; linarith
-  obtain ⟨i, hi1, hi2⟩ : ∃ i : ℕ, thr k + 1 + d * i ≤ pot k G R ∧
-      pot k G R ≤ thr k + d * (i + 1) := by
-    set x := pot k G R - thr k - 1 with hx
-    have hx0 : 0 ≤ x := by rw [hx]; linarith
-    set q := x / d with hq
-    have hq0 : 0 ≤ q := Int.ediv_nonneg hx0 hdpos.le
-    have h1 : q * d ≤ x := Int.ediv_mul_le x hdpos.ne'
-    have h2 : x < (q + 1) * d := Int.lt_ediv_add_one_mul_self x hdpos
-    refine ⟨q.toNat, ?_, ?_⟩ <;> rw [Int.toNat_of_nonneg hq0] <;> nlinarith
-  have hi1' : 1 ≤ i := by
-    by_contra h0
-    push Not at h0
-    have : i = 0 := by omega
-    subst this
-    push_cast at hi2
+  by_contra hlt
+  push Not at hlt
+  have hcl := pot_ge_clique G (k := k) (by omega) R
+  rcases Nat.lt_or_ge #R (k - 1) with hl | hl
+  · have hj : (#R : ℤ) ≤ (k : ℤ) - 2 := by
+      have : #R + 2 ≤ k := by omega
+      have : ((#R + 2 : ℕ) : ℤ) ≤ k := by exact_mod_cast this
+      push_cast at this; linarith
+    have := potK_gt_two (k := k) hk (j := #R) (by exact_mod_cast h2) hj
+    unfold potK at this; linarith
+  · have hR1 : #R = k - 1 := by omega
+    apply hnot ⟨hR1, isClique_of_pot_le G (k := k) (by omega) ?_⟩
+    have hc : (#R : ℤ) = (k : ℤ) - 1 := by rw [hR1]; push_cast [show 1 ≤ k by omega]; ring
+    rw [hc]
+    have := potK_pred k
+    unfold potK at this
     linarith
-  have hi2' : 2 * i ≤ k - 2 := by
+
+/-- The integer `i` of (15). -/
+lemma c17_i {k : ℕ} (hk : 4 ≤ k) {p : ℤ} (h1 : cA k < p)
+    (h2 : p ≤ 2 * ((k : ℤ) - 2) * ((k : ℤ) - 1)) :
+    ∃ i : ℕ, thr k + 1 + 2 * ((k : ℤ) - 1) * i ≤ p ∧ p ≤ thr k + 2 * ((k : ℤ) - 1) * (i + 1) ∧
+      1 ≤ i ∧ 2 * i ≤ k - 2 := by
+  have hk' : (4 : ℤ) ≤ k := by exact_mod_cast hk
+  rw [cA_eq] at h1
+  have hdpos : (0 : ℤ) < 2 * ((k : ℤ) - 1) := by linarith
+  set x := p - thr k - 1 with hx
+  have hx0 : 0 ≤ x := by rw [hx]; linarith
+  set q := x / (2 * ((k : ℤ) - 1)) with hq
+  have hq0 : 0 ≤ q := Int.ediv_nonneg hx0 hdpos.le
+  have e1 : q * (2 * ((k : ℤ) - 1)) ≤ x := Int.ediv_mul_le x hdpos.ne'
+  have e2 : x < (q + 1) * (2 * ((k : ℤ) - 1)) := Int.lt_ediv_add_one_mul_self x hdpos
+  have hq1 : 1 ≤ q := by
     by_contra hc
     push Not at hc
-    have hc' : (k : ℤ) - 1 ≤ 2 * (i : ℤ) := by
-      have : ((k - 1 : ℕ) : ℤ) ≤ ((2 * i : ℕ) : ℤ) := by exact_mod_cast (by omega : k - 1 ≤ 2 * i)
-      push_cast [show 1 ≤ k by omega] at this; linarith
-    have : ((k : ℤ) - 1) * ((k : ℤ) - 1) ≤ d * i := by rw [hd]; nlinarith
-    unfold thr at hi1
+    have : q = 0 := by omega
+    rw [this] at e2
+    linarith
+  refine ⟨q.toNat, ?_, ?_, ?_, ?_⟩
+  · rw [Int.toNat_of_nonneg hq0]; linarith
+  · rw [Int.toNat_of_nonneg hq0]; linarith
+  · omega
+  · by_contra hc
+    push Not at hc
+    have hc' : (k : ℤ) - 1 ≤ 2 * q := by
+      have : k - 1 ≤ 2 * q.toNat := by omega
+      have : ((k - 1 : ℕ) : ℤ) ≤ ((2 * q.toNat : ℕ) : ℤ) := by exact_mod_cast this
+      push_cast [show 1 ≤ k by omega, Int.toNat_of_nonneg hq0] at this
+      linarith
+    have : ((k : ℤ) - 1) * ((k : ℤ) - 1) ≤ q * (2 * ((k : ℤ) - 1)) := by nlinarith
+    unfold thr at hx
     nlinarith
-  -- Step 3: weights and Lemma 16
-  set w : V → ℕ := fun u => nb G u Rᶜ with hwdef
-  set U := R.filter fun u => 1 ≤ w u with hUdef
-  have hUR : U ⊆ R := filter_subset _ _
-  have hsumU : ∑ u ∈ U, w u = cross G R Rᶜ := by
-    rw [cross, hUdef, sum_filter]
-    exact sum_congr rfl fun u _ => by
-      by_cases h : 1 ≤ w u
-      · simp [h, hwdef]
-      · simp only [h, if_false]; simp [hwdef] at h ⊢; omega
-  have hRne : R.Nonempty := card_pos.1 (by omega)
+
+/-- Step 4 of Claim 17: colour `G[R]` plus the edges `P`. -/
+lemma c17_color (hG : MinCx k G) {R : Finset V} (hR : R ≠ univ) (hRne : R.Nonempty)
+    (hmin : ∀ W : Finset V, W ≠ univ → 2 ≤ #W → pot k G R ≤ pot k G W) {i : ℕ}
+    (hi1 : thr k + 1 + 2 * ((k : ℤ) - 1) * i ≤ pot k G R) (hi2 : 2 * i ≤ k - 2)
+    (P : List (V × V)) (hPlen : P.length ≤ i)
+    (hPR : ∀ p ∈ P, p.1 ∈ R ∧ p.2 ∈ R ∧ p.1 ≠ p.2) :
+    ∃ φ : V → Fin (k - 1), PropCol G φ R ∧ ∀ p ∈ P, φ p.1 ≠ φ p.2 := by
+  have hk := hG.hk
+  have hk' : (4 : ℤ) ≤ k := by exact_mod_cast hk
   have hcut := hG.cross_ge hRne hR
-  obtain ⟨P, hPlen, hPU, hP16⟩ := lemma16 U w (fun u hu => (mem_filter.1 hu).2) i (by omega)
-  -- Step 4: colour `G[R] ∪ E₀`
-  set H := addPairs G R P with hH
-  have hGu : dsum G univ = dsum G R + dsum G Rᶜ + 2 * cross G R Rᶜ := by
-    rw [← dsum_union G disjoint_compl_right, union_compl]
-  have hmuH : mu H < mu G := by
+  have hmuH : mu (addPairs G R P) < mu G := by
     apply mu_lt_of_dsum_lt
-    have := dsum_addPairs_le (G := G) R univ P
-    rw [univ_inter] at this
+    have h1 := dsum_addPairs_le (G := G) R univ P
+    rw [univ_inter] at h1
+    have hGu : dsum G univ = dsum G R + dsum G Rᶜ + 2 * cross G R Rᶜ := by
+      rw [← dsum_union G disjoint_compl_right, union_compl]
     omega
-  have hpotH : ∀ S : Finset V, S.Nonempty → thr k < pot k H S := by
+  have hpotH : ∀ S : Finset V, S.Nonempty → thr k < pot k (addPairs G R P) S := by
     intro S hS
     have hcA : thr k < cA k := by rw [cA_eq]; linarith
     have hS1 : (1 : ℤ) ≤ #S := by exact_mod_cast card_pos.2 hS
@@ -311,36 +312,44 @@ private lemma claim17_core (hG : MinCx k G) {R : Finset V} (hR : R ≠ univ) (h2
     rcases Nat.lt_or_ge #(S ∩ R) 2 with hs | hs
     · rw [pot, dsum_addPairs_small R S P (by omega)]
       push_cast
-      nlinarith
+      have : cA k ≤ cA k * #S := le_mul_of_one_le_right hcApos.le hS1
+      linarith
     · have h1 := dsum_addPairs_le (G := G) R S P
       have h3 : S ∩ R ≠ univ := fun he => hR (eq_univ_of_forall fun x =>
         (mem_inter.1 (he ▸ mem_univ x : x ∈ S ∩ R)).2)
       have h4 := hmin (S ∩ R) h3 hs
       have h5 : (#(S ∩ R) : ℤ) ≤ #S := by exact_mod_cast card_le_card inter_subset_left
-      have h6 : ((dsum H S : ℕ) : ℤ) ≤ (dsum G (S ∩ R) : ℤ) + 2 * i := by
+      have h6 : ((dsum (addPairs G R P) S : ℕ) : ℤ) ≤ (dsum G (S ∩ R) : ℤ) + 2 * i := by
         have : (P.length : ℤ) ≤ i := by exact_mod_cast hPlen
-        have h1' : ((dsum H S : ℕ) : ℤ) ≤ (dsum G (S ∩ R) : ℤ) + 2 * (P.length : ℤ) := by
-          exact_mod_cast h1
+        have h1' : ((dsum (addPairs G R P) S : ℕ) : ℤ) ≤ (dsum G (S ∩ R) : ℤ) +
+            2 * (P.length : ℤ) := by exact_mod_cast h1
         linarith
-      unfold pot at h4 ⊢
       have hk1 : (0 : ℤ) ≤ (k : ℤ) - 1 := by linarith
-      have := mul_le_mul_of_nonneg_left h6 hk1
-      have := mul_le_mul_of_nonneg_left h5 hcApos.le
-      rw [hd] at hi1
-      nlinarith
-  obtain ⟨φ, hφH⟩ := hG.colorable_of H hmuH hpotH
-  have hφ : PropCol G φ R := by
-    intro u hu v hv huv
-    exact hφH u (mem_univ _) v (mem_univ _) (by
-      simp only [hH, addPairs, SimpleGraph.fromRel_adj]
-      exact ⟨G.ne_of_adj huv, Or.inl ⟨hu, hv, Or.inl huv⟩⟩)
-  have hφP : ∀ p ∈ P, φ p.1 ≠ φ p.2 := by
-    intro p hp
-    obtain ⟨h1, h2, h3⟩ := hPU p hp
+      have m1 := mul_le_mul_of_nonneg_left h6 hk1
+      have m2 := mul_le_mul_of_nonneg_left h5 hcApos.le
+      unfold pot at h4 hi1 ⊢
+      linarith
+  obtain ⟨φ, hφH⟩ := hG.colorable_of _ hmuH hpotH
+  refine ⟨φ, fun u hu v hv huv => hφH u (mem_univ _) v (mem_univ _) ?_, fun p hp => ?_⟩
+  · simp only [addPairs, SimpleGraph.fromRel_adj]
+    exact ⟨G.ne_of_adj huv, Or.inl ⟨hu, hv, Or.inl huv⟩⟩
+  · obtain ⟨h1, h2, h3⟩ := hPR p hp
     exact hφH _ (mem_univ _) _ (mem_univ _) (by
-      simp only [hH, addPairs, SimpleGraph.fromRel_adj]
-      exact ⟨h3, Or.inl ⟨hUR h1, hUR h2, Or.inr hp⟩⟩)
-  -- Step 5: the graph `Y`
+      simp only [addPairs, SimpleGraph.fromRel_adj]
+      exact ⟨h3, Or.inl ⟨h1, h2, Or.inr hp⟩⟩)
+
+/-- The final step of Claim 17 (the graph `Y`). -/
+lemma c17_final (hG : MinCx k G) {R : Finset V} (hR : R ≠ univ) (h2 : 2 ≤ #R)
+    (hmin : ∀ W : Finset V, W ≠ univ → 2 ≤ #W → pot k G R ≤ pot k G W) (hcardk : k ≤ #R)
+    (hpot : pot k G R ≤ 2 * ((k : ℤ) - 2) * ((k : ℤ) - 1)) {i : ℕ}
+    (hi2 : pot k G R ≤ thr k + 2 * ((k : ℤ) - 1) * (i + 1))
+    (φ : V → Fin (k - 1)) (hφ : PropCol G φ R)
+    (h16 : ∀ M : Finset V, (∀ u ∈ M, ∀ v ∈ M, φ u = φ v) →
+      2 ≤ #(M ∩ R.filter fun u => 1 ≤ nb G u Rᶜ) →
+      i ≤ ∑ u ∈ (R.filter fun u => 1 ≤ nb G u Rᶜ) \ M, nb G u Rᶜ) : False := by
+  have hk := hG.hk
+  have hk' : (4 : ℤ) ≤ k := by exact_mod_cast hk
+  have hRne : R.Nonempty := card_pos.1 (by omega)
   have hdR : (k - 1) * (k - 2) < dsum G R := by
     have hc : (k : ℤ) ≤ #R := by exact_mod_cast hcardk
     have hpe : pot k G R = cA k * #R - ((k : ℤ) - 1) * dsum G R := rfl
@@ -350,6 +359,7 @@ private lemma claim17_core (hG : MinCx k G) {R : Finset V} (hR : R ≠ univ) (h2
       by_contra hcon
       push Not at hcon
       have := mul_le_mul_of_nonneg_left hcon hpos.le
+      have := mul_le_mul_of_nonneg_left hc (by nlinarith : (0 : ℤ) ≤ ((k : ℤ) - 2) * ((k : ℤ) + 1))
       nlinarith
     have : (((k - 1) * (k - 2) : ℕ) : ℤ) = ((k : ℤ) - 1) * ((k : ℤ) - 2) := by
       push_cast [show 2 ≤ k by omega, show 1 ≤ k by omega]; ring
@@ -359,7 +369,7 @@ private lemma claim17_core (hG : MinCx k G) {R : Finset V} (hR : R ≠ univ) (h2
   set RN := R.filter fun w => φ w ∉ B with hRN
   have hN : (Ncnt G R φ A B : ℤ) ≤ cross G A RB := by exact_mod_cast Ncnt_le G R φ A B
   have hsplit : cross G A R = cross G A RB + cross G A RN := by
-    rw [← cross_union_right G A (disjoint_filter_filter_neg R R _), filter_union_filter_neg_eq]
+    rw [← cross_union_right G A (disjoint_filter_filter_not R R _), filter_union_filter_not_eq]
   have hU := pot_union G (k := k) hAR
   have hBk : #B ≤ k - 1 := by
     calc #B ≤ #(univ : Finset (Fin (k - 1))) := card_le_card (subset_univ _)
@@ -367,20 +377,23 @@ private lemma claim17_core (hG : MinCx k G) {R : Finset V} (hR : R ≠ univ) (h2
   have hBk' : (#B : ℤ) ≤ (k : ℤ) - 1 := by
     have : ((#B : ℕ) : ℤ) ≤ ((k - 1 : ℕ) : ℤ) := by exact_mod_cast hBk
     push_cast [show 1 ≤ k by omega] at this; exact this
-  have hk1 : (0 : ℤ) ≤ (k : ℤ) - 1 := by linarith
+  have hk1 : (0 : ℤ) ≤ 2 * ((k : ℤ) - 1) := by linarith
+  have hNd := mul_le_mul_of_nonneg_left hN hk1
+  have hRN0 : (0 : ℤ) ≤ cross G A RN := by positivity
   rcases Nat.lt_or_ge #B 2 with hB1 | hB2
   · -- one colour
     obtain ⟨b, hb⟩ := card_eq_one.1 (show #B = 1 by have := card_pos.2 hB; omega)
-    set M := RB.filter fun u => 1 ≤ w u with hMdef
+    set M := RB.filter fun u => 1 ≤ nb G u Rᶜ with hMdef
+    have hAc : A ⊆ Rᶜ := fun a ha => mem_compl.2 (disjoint_left.1 hAR ha)
     have hRBM : cross G A RB = cross G A M := by
-      have hdisj : Disjoint M (RB.filter fun u => ¬ 1 ≤ w u) := disjoint_filter_filter_neg _ _ _
-      rw [← filter_union_filter_neg_eq (fun u => 1 ≤ w u) RB, cross_union_right G A hdisj]
-      have : cross G A (RB.filter fun u => ¬ 1 ≤ w u) = 0 := by
+      have hdisj : Disjoint M (RB.filter fun u => ¬ 1 ≤ nb G u Rᶜ) :=
+        disjoint_filter_filter_not _ _ _
+      rw [← filter_union_filter_not_eq (fun u => 1 ≤ nb G u Rᶜ) RB, cross_union_right G A hdisj]
+      have : cross G A (RB.filter fun u => ¬ 1 ≤ nb G u Rᶜ) = 0 := by
         rw [cross_comm]
         unfold cross
         refine sum_eq_zero fun u hu => ?_
-        have h0 : w u = 0 := by have := (mem_filter.1 hu).2; omega
-        have hAc : A ⊆ Rᶜ := fun a ha => mem_compl.2 (disjoint_left.1 hAR ha)
+        have h0 : nb G u Rᶜ = 0 := by have := (mem_filter.1 hu).2; omega
         exact Nat.eq_zero_of_le_zero ((nb_mono G u hAc).trans h0.le)
       rw [this, add_zero]
     have hpotB : potK k #B = cA k := by rw [hb, card_singleton]; exact_mod_cast potK_one k
@@ -391,6 +404,7 @@ private lemma claim17_core (hG : MinCx k G) {R : Finset V} (hR : R ≠ univ) (h2
         have hA0 := hG.pot_nonneg A
         rw [hRBM, this] at hN
         have hcA : thr k < cA k := by rw [cA_eq]; linarith
+        push_cast at hN
         nlinarith
       · obtain ⟨m, hm⟩ := card_eq_one.1 (show #M = 1 by have := card_pos.2 hMne; omega)
         have hmR : m ∈ R := by
@@ -399,37 +413,36 @@ private lemma claim17_core (hG : MinCx k G) {R : Finset V} (hR : R ≠ univ) (h2
         have hmA : m ∉ A := fun h => disjoint_left.1 hAR h hmR
         have hcm : cross G A M = nb G m A := by rw [hm, cross_comm, cross_singleton_left]
         rw [hRBM, hcm] at hN
-        have := pot_insert G (k := k) hmA
-        have hne : (insert m A).Nonempty := insert_nonempty m A
-        have := hG.pot_gt_thr hne
-        nlinarith
-    · -- `M` is a colour class with at least two vertices of `U`
+        have h1 := pot_insert G (k := k) hmA
+        have h2 := hG.pot_gt_thr (insert_nonempty m A)
+        have := mul_le_mul_of_nonneg_left hN hk1
+        linarith
+    · -- `M` is a colour class with at least two vertices with outside neighbours
+      set U := R.filter fun u => 1 ≤ nb G u Rᶜ
       have hMU : M ⊆ U := by
         intro u hu
         obtain ⟨hu1, hu2⟩ := mem_filter.1 hu
         exact mem_filter.2 ⟨(mem_filter.1 hu1).1, hu2⟩
-      have hMind : ∀ p ∈ P, ¬ (p.1 ∈ M ∧ p.2 ∈ M) := by
-        rintro p hp ⟨h1, h2⟩
-        apply hφP p hp
-        have e1 := (mem_filter.1 (mem_filter.1 h1).1).2
-        have e2 := (mem_filter.1 (mem_filter.1 h2).1).2
+      have hMcol : ∀ u ∈ M, ∀ v ∈ M, φ u = φ v := by
+        intro u hu v hv
+        have e1 := (mem_filter.1 (mem_filter.1 hu).1).2
+        have e2 := (mem_filter.1 (mem_filter.1 hv).1).2
         rw [hb, mem_singleton] at e1 e2
         rw [e1, e2]
-      have h16 := hP16 M hMind (by rwa [inter_eq_left.2 hMU])
+      have hi16 := h16 M hMcol (by rwa [inter_eq_left.2 hMU])
       have hUM : U \ M ⊆ RN := by
         intro u hu
         obtain ⟨hu1, hu2⟩ := mem_sdiff.1 hu
         obtain ⟨huR, huw⟩ := mem_filter.1 hu1
-        refine mem_filter.2 ⟨huR, fun hB' => hu2 (mem_filter.2 ⟨mem_filter.2 ⟨huR, hB'⟩, huw⟩)⟩
-      have hcrossN : i ≤ cross G RN Rᶜ := by
-        refine h16.trans ((sum_le_sum_of_subset_of_nonneg hUM fun _ _ _ => Nat.zero_le _).trans ?_)
-        rfl
-      have hfin : pot k G (A ∪ R) ≤ pot k G R - d - d * cross G A RN := by
+        exact mem_filter.2 ⟨huR, fun hB' => hu2 (mem_filter.2 ⟨mem_filter.2 ⟨huR, hB'⟩, huw⟩)⟩
+      have hcrossN : i ≤ cross G RN Rᶜ :=
+        hi16.trans ((sum_le_sum_of_subset_of_nonneg hUM fun _ _ _ => Nat.zero_le _).trans le_rfl)
+      have hfin : pot k G (A ∪ R) ≤ pot k G R - 2 * ((k : ℤ) - 1) -
+          2 * ((k : ℤ) - 1) * cross G A RN := by
         rw [cA_eq] at hineq
-        rw [hU, hsplit]; push_cast
-        have := mul_le_mul_of_nonneg_left hN (by linarith : (0 : ℤ) ≤ d)
-        rw [hd] at this ⊢
-        nlinarith
+        rw [hU, hsplit]
+        push_cast
+        linarith
       by_cases hAU : A ∪ R = univ
       · have hA : A = Rᶜ := by
           ext x
@@ -442,22 +455,44 @@ private lemma claim17_core (hG : MinCx k G) {R : Finset V} (hR : R ≠ univ) (h2
             · exact h
             · exact absurd h (mem_compl.1 hx)
         have hc2 : (i : ℤ) ≤ cross G A RN := by rw [hA, cross_comm]; exact_mod_cast hcrossN
-        have := hG.big
-        rw [← hAU] at this
-        nlinarith
+        have hbig := hG.big
+        rw [← hAU] at hbig
+        have := mul_le_mul_of_nonneg_left hc2 hk1
+        linarith
       · have := hmin (A ∪ R) hAU (h2.trans (card_le_card subset_union_right))
-        have : (0 : ℤ) ≤ cross G A RN := by positivity
-        nlinarith
+        have : (0 : ℤ) ≤ 2 * ((k : ℤ) - 1) * cross G A RN := mul_nonneg hk1 hRN0
+        linarith
   · -- at least two colours
     have hKB := potK_ge_two (k := k) (by omega) (j := #B) (by exact_mod_cast hB2) hBk'
     have hfin : pot k G (A ∪ R) ≤ thr k := by
       rw [hU, hsplit]; push_cast
-      have := mul_le_mul_of_nonneg_left hN (by linarith : (0 : ℤ) ≤ d)
-      have : (0 : ℤ) ≤ cross G A RN := by positivity
-      rw [hd] at *
-      nlinarith
-    have := hG.pot_gt_thr (hRne.mono subset_union_right)
+      have : (0 : ℤ) ≤ 2 * ((k : ℤ) - 1) * cross G A RN := mul_nonneg hk1 hRN0
+      linarith
+    have := hG.pot_gt_thr (hRne.mono (subset_union_right : R ⊆ A ∪ R))
     linarith
+
+private lemma claim17_core (hG : MinCx k G) {R : Finset V} (hR : R ≠ univ) (h2 : 2 ≤ #R)
+    (hpot : pot k G R ≤ 2 * ((k : ℤ) - 2) * ((k : ℤ) - 1))
+    (hmin : ∀ W : Finset V, W ≠ univ → 2 ≤ #W → pot k G R ≤ pot k G W) :
+    #R = k - 1 ∧ G.IsClique (R : Set V) := by
+  have hk := hG.hk
+  by_contra hnot
+  have hcardk := c17_card hG h2 hpot hnot
+  obtain ⟨i, hi1, hi2, -, hi4⟩ := c17_i hk (hG.pot_gt_cA hR h2) hpot
+  have hRne : R.Nonempty := card_pos.1 (by omega)
+  set U := R.filter fun u => 1 ≤ nb G u Rᶜ with hUdef
+  have hsumU : ∑ u ∈ U, nb G u Rᶜ = cross G R Rᶜ := by
+    rw [cross, hUdef, sum_filter]
+    exact sum_congr rfl fun u _ => by split_ifs with h <;> omega
+  have hcut := hG.cross_ge hRne hR
+  obtain ⟨P, hPlen, hPU, hP16⟩ := lemma16 U (fun u => nb G u Rᶜ) (fun u hu => (mem_filter.1 hu).2)
+    i (by omega)
+  have hPR : ∀ p ∈ P, p.1 ∈ R ∧ p.2 ∈ R ∧ p.1 ≠ p.2 := fun p hp =>
+    ⟨(mem_filter.1 (hPU p hp).1).1, (mem_filter.1 (hPU p hp).2.1).1, (hPU p hp).2.2⟩
+  obtain ⟨φ, hφ, hφP⟩ := c17_color hG hR hRne hmin hi1 hi4 P hPlen hPR
+  refine c17_final hG hR h2 hmin hcardk hpot hi2 φ hφ fun M hM hM2 => hP16 M ?_ hM2
+  intro p hp ⟨h1, h2⟩
+  exact hφP p hp (hM _ h1 _ h2)
 
 /-- **Claim 17.** -/
 theorem MinCx.claim17 (hG : MinCx k G) {R : Finset V} (hR : R ≠ univ) (h2 : 2 ≤ #R)

@@ -46,7 +46,7 @@ lemma clu_subset_clique (hG : MinCx k G) {v : V} (hv : nb G v univ = k - 1) {X :
       refine hX.2.insert fun w hw htw => ?_
       by_cases hwv : w = v
       · rw [hwv]; exact hvu.symm
-      · exact (hs.adj_iff (Ne.symm htw) hwv).1 (hX.2 hvX hw (Ne.symm hwv))
+      · exact (hs.adj_iff hwv (Ne.symm htw)).1 (hX.2 hvX hw (Ne.symm hwv))
     have hp := pot_of_isClique G (k := k) hcl
     rw [card_insert_of_notMem huX, hX.1] at hp
     have := hG.pot_gt_thr (insert_nonempty t X)
@@ -140,8 +140,6 @@ theorem MinCx.claim30 (hG : MinCx k G) {v : V} (hv : nb G v univ = k - 1)
       · exact fun h => h3 h
       · exact fun h => h2 h.symm
       · exact h1
-    apply hG.not_propCol (fun x => if x = w then cw else if x ∈ T then σ x else φ' x)
-    intro x _ y _ hxy
     have key : ∀ x y, x ≠ w → x ∉ T → y ∈ T → G.Adj x y → φ' x ≠ σ y := by
       intro x y hxw hxT hyT hxy
       have hxv : G.Adj v x := by
@@ -161,24 +159,31 @@ theorem MinCx.claim30 (hG : MinCx k G) {v : V} (hv : nb G v univ = k - 1)
     have keyw : ∀ y, y ≠ w → y ∉ T → G.Adj w y → φ' y ≠ cw := by
       intro y hyw hyT hwy
       exact hcw y (mem_sdiff.2 ⟨mem_filter.2 ⟨mem_univ _, hwy⟩, hyT⟩)
-    by_cases hx1 : x = w <;> by_cases hy1 : y = w
-    · subst hx1; subst hy1; exact absurd hxy G.irrefl
-    · subst hx1
-      simp only [if_true, hy1, if_false]
+    set f : V → Fin (k - 1) := fun x => if x = w then cw else if x ∈ T then σ x else φ' x with hf
+    have fw : f w = cw := by simp [hf]
+    have fT : ∀ x, x ∈ T → f x = σ x := by
+      intro x hx; have : x ≠ w := fun h => hwT (h ▸ hx); simp [hf, this, hx]
+    have fo : ∀ x, x ≠ w → x ∉ T → f x = φ' x := by
+      intro x h1 h2; simp [hf, h1, h2]
+    apply hG.not_propCol f
+    intro x _ y _ hxy
+    by_cases hx1 : x = w
+    · rw [hx1, fw]; rw [hx1] at hxy
+      have hy1 : y ≠ w := fun h => G.irrefl (h ▸ hxy)
       by_cases hyT : y ∈ T
-      · simp only [hyT, if_true]; exact (hσne y hyT).symm
-      · simp only [hyT, if_false]; exact (keyw y hy1 hyT hxy).symm
-    · subst hy1
-      simp only [if_true, hx1, if_false]
+      · rw [fT y hyT]; exact (hσne y hyT).symm
+      · rw [fo y hy1 hyT]; exact (keyw y hy1 hyT hxy).symm
+    by_cases hy1 : y = w
+    · rw [hy1, fw]; rw [hy1] at hxy
       by_cases hxT : x ∈ T
-      · simp only [hxT, if_true]; exact hσne x hxT
-      · simp only [hxT, if_false]; exact keyw x hx1 hxT hxy.symm
-    · simp only [hx1, hy1, if_false]
-      by_cases hxT : x ∈ T <;> by_cases hyT : y ∈ T <;> simp only [hxT, hyT, if_true, if_false]
-      · exact hσinj x hxT y hyT (G.ne_of_adj hxy)
-      · exact (key y x hy1 hyT hxT hxy.symm).symm
-      · exact key x y hx1 hxT hyT hxy
-      · exact hφ' x (mem_univ _) y (mem_univ _) ((replT_adj_of_ne hx1 hy1).2 hxy)
+      · rw [fT x hxT]; exact hσne x hxT
+      · rw [fo x hx1 hxT]; exact keyw x hx1 hxT hxy.symm
+    by_cases hxT : x ∈ T <;> by_cases hyT : y ∈ T
+    · rw [fT x hxT, fT y hyT]; exact hσinj x hxT y hyT (G.ne_of_adj hxy)
+    · rw [fT x hxT, fo y hy1 hyT]; exact (key y x hy1 hyT hxT hxy.symm).symm
+    · rw [fo x hx1 hxT, fT y hyT]; exact key x y hx1 hxT hyT hxy
+    · rw [fo x hx1 hxT, fo y hy1 hyT]
+      exact hφ' x (mem_univ _) y (mem_univ _) ((replT_adj_of_ne hx1 hy1).2 hxy)
   have hK := hG.twin_replace hvw hv hmu hnc
   exact notMem_erase w _ (hX _ hK (erase_subset _ _))
 
@@ -194,7 +199,7 @@ theorem MinCx.claim31 (hG : MinCx k G) (hk6 : 6 ≤ k) {X : Finset V} (hX : IsKc
   set X0 := (X.erase v).filter fun y => nb G y univ = k
   have hXe : #(X.erase v) = k - 2 := by rw [card_erase_of_mem hvX, hX.1]; omega
   have hX0 : k - 2 ≤ 2 * #X0 := by
-    have hsplit := filter_card_add_filter_neg_card_eq_card (s := X.erase v)
+    have hsplit := card_filter_add_card_filter_not (s := X.erase v)
       (fun y => nb G y univ = k)
     have hsub : (X.erase v).filter (fun y => ¬ nb G y univ = k) ⊆ Y := by
       intro y hy
