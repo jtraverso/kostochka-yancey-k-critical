@@ -32,16 +32,6 @@ section Glue
 
 variable {G : SimpleGraph V} {D : Finset V} {a b : V}
 
-lemma glueG_adj_of_ne {s t : V} (hs : s ∉ D) (ht : t ∉ D) (hsb : s ≠ b) (htb : t ≠ b)
-    (hsa : s ≠ a) (hta : t ≠ a) : (glueG G D a b).Adj s t ↔ G.Adj s t := by
-  simp only [glueG, SimpleGraph.fromRel_adj, hs, ht, hsb, htb, hsa, hta, not_false_eq_true,
-    true_and, false_and, or_false]
-  constructor
-  · rintro ⟨-, h | h⟩
-    · exact h
-    · exact h.symm
-  · intro h; exact ⟨G.ne_of_adj h, Or.inl h⟩
-
 lemma glueG_adj_imp {s t : V} (h : (glueG G D a b).Adj s t) :
     s ∉ D ∧ t ∉ D ∧ s ≠ b ∧ t ≠ b ∧ s ≠ t ∧
       (G.Adj s t ∨ (s = a ∧ G.Adj b t) ∨ (t = a ∧ G.Adj b s)) := by
@@ -68,9 +58,20 @@ lemma glueG_adj_of_G {s t : V} (hs : s ∉ D) (ht : t ∉ D) (hsb : s ≠ b) (ht
   simp only [glueG, SimpleGraph.fromRel_adj]
   exact ⟨G.ne_of_adj h, Or.inl ⟨hs, ht, hsb, htb, Or.inl h⟩⟩
 
+lemma glueG_adj_of_ne {s t : V} (hs : s ∉ D) (ht : t ∉ D) (hsb : s ≠ b) (htb : t ≠ b)
+    (hsa : s ≠ a) (hta : t ≠ a) : (glueG G D a b).Adj s t ↔ G.Adj s t := by
+  constructor
+  · intro h
+    obtain ⟨-, -, -, -, -, h | h | h⟩ := glueG_adj_imp h
+    · exact h
+    · exact absurd h.1 hsa
+    · exact absurd h.1 hta
+  · exact glueG_adj_of_G hs ht hsb htb
+
 lemma glueG_adj_a {t : V} (ha : a ∉ D) (ht : t ∉ D) (hab : a ≠ b) (htb : t ≠ b) (hta : t ≠ a)
     (h : G.Adj b t) : (glueG G D a b).Adj a t := by
-  simp only [glueG, SimpleGraph.fromRel_adj]
+  unfold glueG
+  rw [SimpleGraph.fromRel_adj]
   exact ⟨Ne.symm hta, Or.inl ⟨ha, ht, hab, htb, Or.inr ⟨rfl, h⟩⟩⟩
 
 /-- A colouring of the glued graph gives a colouring of `G - D`. -/

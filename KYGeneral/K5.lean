@@ -41,7 +41,8 @@ lemma dsum_lt_of_del {D : Finset V} {x a : V} (hx : x ∈ D) (ha : a ∉ D) (hxa
     unfold cross
     calc 1 ≤ nb G x (univ \ D) := by
           rw [nb_eq_card]; exact card_pos.2 ⟨a, mem_filter.2 ⟨mem_sdiff.2 ⟨mem_univ _, ha⟩, hxa⟩⟩
-      _ ≤ ∑ u ∈ D, nb G u (univ \ D) := single_le_sum (fun _ _ => Nat.zero_le _) hx
+      _ ≤ ∑ u ∈ D, nb G u (univ \ D) :=
+          single_le_sum (f := fun u => nb G u (univ \ D)) (fun _ _ => Nat.zero_le _) hx
   omega
 
 /-- **Claim 24.** For `k = 5`, a vertex of degree `4` has no twin. -/
@@ -98,7 +99,8 @@ theorem MinCx.claim24 (hG : MinCx 5 G) {x y : V} (hxy : x ≠ y) (hs : SameN G x
       · rintro (rfl | h); exact hbD; exact fun h' => h (Or.inr h')
       · intro h; by_cases hzb : z = b; exact Or.inl hzb; exact Or.inr (by tauto)
     rw [h2] at h1
-    have := dsum_lt_of_del (G := G) (mem_insert_self x {y}) haD (hxadj a haC hax)
+    have := dsum_lt_of_del (G := G) (D := D) (by rw [hD]; exact mem_insert_self x {y}) haD
+      (hxadj a haC hax)
     omega
   -- `H` is not 4-colourable
   have hnc : ¬ H.Colorable (5 - 1) := by
@@ -154,16 +156,17 @@ theorem MinCx.claim24 (hG : MinCx 5 G) {x y : V} (hxy : x ≠ y) (hs : SameN G x
     refine (colorable_induce_iff H (by norm_num) S).2 ⟨φ, fun s hs t ht hst => hφ s hs t ht ?_⟩
     have hsD : s ∉ D := fun h => hnotS s (Or.inl h) hs
     have htD : t ∉ D := fun h => hnotS t (Or.inl h) ht
-    exact (glueG_adj_of_ne hsD htD (fun h => hbS (h ▸ hs)) (fun h => hbS (h ▸ ht))
-      (fun h => haS (h ▸ hs)) (fun h => haS (h ▸ ht))).1 hst
+    exact (glueG_adj_of_ne hsD htD (fun h => hbS (by rw [← h]; exact hs))
+      (fun h => hbS (by rw [← h]; exact ht))
+      (fun h => haS (by rw [← h]; exact hs)) (fun h => haS (by rw [← h]; exact ht))).1 hst
   set W := insert b S with hW
   have hpW : pot 5 G W ≤ thr 5 + cA 5 := by
     have h1 := dsum_glueG_le (D := D) hnab S hbS
     unfold pot at hSpot ⊢
     rw [card_insert_of_notMem hbS]
-    push_cast
     have : ((dsum H S : ℕ) : ℤ) ≤ dsum G W := by exact_mod_cast h1
-    nlinarith
+    push_cast at hSpot ⊢
+    linarith
   have hyW : y ∉ W := by simp [hW, hyS, hby.symm]
   have hxW : x ∉ insert y W := by simp [hW, hxS, hbx.symm, hxy]
   have hWsub : W ⊆ univ \ D := by
@@ -216,8 +219,8 @@ theorem MinCx.claim24 (hG : MinCx 5 G) {x y : V} (hxy : x ≠ y) (hs : SameN G x
         intro z hz
         simp only [mem_insert, mem_singleton] at hz
         rcases hz with rfl | rfl
-        · exact mem_filter.2 ⟨mem_insert_of_mem haS, hyadj z haC hay.symm⟩
-        · exact mem_filter.2 ⟨mem_insert_self _ _, hyadj z hbC hby.symm⟩
+        · exact mem_filter.2 ⟨mem_insert_of_mem haS, hyadj z haC hay⟩
+        · exact mem_filter.2 ⟨mem_insert_self _ _, hyadj z hbC hby⟩
       have := card_le_card this
       rwa [card_pair hab] at this
     have hnbx : 3 ≤ nb G x (insert y W) := by
@@ -227,8 +230,8 @@ theorem MinCx.claim24 (hG : MinCx 5 G) {x y : V} (hxy : x ≠ y) (hs : SameN G x
         simp only [mem_insert, mem_singleton] at hz
         rcases hz with rfl | rfl | rfl
         · exact mem_filter.2 ⟨mem_insert_self _ _, hs.adj hxy⟩
-        · exact mem_filter.2 ⟨mem_insert_of_mem (mem_insert_of_mem haS), hxadj z haC hax.symm⟩
-        · exact mem_filter.2 ⟨mem_insert_of_mem (mem_insert_self _ _), hxadj z hbC hbx.symm⟩
+        · exact mem_filter.2 ⟨mem_insert_of_mem (mem_insert_of_mem haS), hxadj z haC hax⟩
+        · exact mem_filter.2 ⟨mem_insert_of_mem (mem_insert_self _ _), hxadj z hbC hbx⟩
       have := card_le_card this
       rwa [card_insert_of_notMem (by simp [hay.symm, hby.symm]), card_pair hab] at this
     have hpU : pot 5 G U ≤ 2 * ((5 : ℕ) - 2 : ℤ) * ((5 : ℕ) - 1 : ℤ) := by
@@ -297,14 +300,22 @@ theorem MinCx.false5 (hG : MinCx 5 G) : False := by
   set out : V → ℕ := fun v => ∑ w, τ v w
   set inn : V → ℕ := fun v => ∑ u, τ u v
   have hio : ∑ v, out v = ∑ v, inn v := sum_comm
-  have hout_le : ∀ v, out v ≤ (if v ∉ H5 ∧ 5 ≤ nb G v univ then nb G v univ else 0) := by
+  have hout1 : ∀ v, out v ≤ nb G v univ := by
     intro v
     simp only [out, τ]
-    split_ifs with h
-    · rw [nb_univ, ← G.card_neighborFinset_eq_degree, ← card_filter]
-      exact card_le_card fun w hw => by simp at hw ⊢; exact hw.1
-    · refine le_of_eq (sum_eq_zero fun w _ => if_neg ?_)
-      rintro ⟨-, h1, h2⟩; exact h ⟨h1, h2⟩
+    rw [← card_filter, nb_eq_card]
+    apply card_le_card
+    intro w hw
+    rw [mem_filter] at hw ⊢
+    exact ⟨mem_univ _, hw.2.1⟩
+  have hout0 : ∀ v, (v ∈ H5 ∨ nb G v univ < 5) → out v = 0 := by
+    intro v hv
+    simp only [out, τ]
+    refine sum_eq_zero fun w _ => if_neg ?_
+    rintro ⟨-, h1, h2⟩
+    rcases hv with hv | hv
+    · exact h1 hv
+    · omega
   have hin_ge : ∀ v (S : Finset V), (∀ u ∈ S, G.Adj u v ∧ u ∉ H5 ∧ 5 ≤ nb G u univ) →
       #S ≤ inn v := by
     intro v S hS
@@ -344,19 +355,17 @@ theorem MinCx.false5 (hG : MinCx 5 G) : False := by
   have hv : ∀ v, 27 + 3 * (if v ∈ H5 then 1 else 0) + (if v ∈ L5 then 1 else 0) + out v ≤
       6 * nb G v univ + inn v + (if v ∈ L5 then nb G v H5 else 0) := by
     intro v
-    have ho := hout_le v
+    have ho1 := hout1 v
     by_cases hvH : v ∈ H5
     · have hvL : v ∉ L5 := disjoint_right.1 hHL hvH
-      simp only [hvH, hvL, if_true, if_false, not_true_eq_false, false_and] at ho ⊢
+      rw [if_pos hvH, if_neg hvL, if_neg hvL, hout0 v (Or.inl hvH)]
       have := (mem_filter.1 hvH).2.1
       omega
     by_cases hvL : v ∈ L5
-    · simp only [hvH, hvL, if_true, if_false] at ho ⊢
+    · rw [if_neg hvH, if_pos hvL, if_pos hvL]
       have hv4 := (mem_filter.1 hvL).2.1
       have hvK := (mem_filter.1 hvL).2.2
-      have ho0 : out v = 0 := by
-        have : ¬ (v ∉ H5 ∧ 5 ≤ nb G v univ) := by omega
-        simp only [this, if_false] at ho; omega
+      have ho0 : out v = 0 := hout0 v (Or.inr (by omega))
       -- all neighbours have degree `≥ 5`
       have hS : ∀ u ∈ (univ.filter (G.Adj v)) \ H5, G.Adj u v ∧ u ∉ H5 ∧ 5 ≤ nb G u univ := by
         intro u hu
@@ -371,7 +380,7 @@ theorem MinCx.false5 (hG : MinCx 5 G) : False := by
           rw [nb_eq_card]; congr 1; ext u; simp [and_comm]
         rw [this, add_comm, ← nb_univ_split, hv4]
       omega
-    · simp only [hvH, hvL, if_false, not_false_eq_true, true_and] at ho ⊢
+    · rw [if_neg hvH, if_neg hvL, if_neg hvL]
       rcases Nat.lt_or_ge (nb G v univ) 6 with h6 | h6
       · rcases Nat.lt_or_ge (nb G v univ) 5 with h5 | h5
         · -- degree 4, in a `K₄`
@@ -381,9 +390,7 @@ theorem MinCx.false5 (hG : MinCx 5 G) : False := by
           obtain ⟨X, hX, hvX⟩ := hvK
           have h1 := hin_ge v _ (hgive v X hX hvX)
           have h2 := (hclq v X hX hvX).2 hv4
-          have : out v = 0 := by
-            have : ¬ 5 ≤ nb G v univ := by omega
-            simp only [this, if_false] at ho; omega
+          have := hout0 v (Or.inr h5)
           omega
         · -- degree 5, in a `K₄`
           have hv5 : nb G v univ = 5 := by omega
@@ -392,17 +399,15 @@ theorem MinCx.false5 (hG : MinCx 5 G) : False := by
           obtain ⟨X, hX, hvX⟩ := hvK
           have h1 := hin_ge v _ (hgive v X hX hvX)
           have h2 := (hclq v X hX hvX).1
-          simp only [h5, if_true] at ho
           omega
-      · have : out v ≤ nb G v univ := by split_ifs at ho <;> omega
-        omega
+      · omega
   have hsum := sum_le_sum fun v (_ : v ∈ (univ : Finset V)) => hv v
   simp only [sum_add_distrib] at hsum
   rw [hio] at hsum
   have e1 : ∑ v : V, (if v ∈ H5 then 1 else 0) = #H5 := by
-    rw [sum_boole]; congr 1; ext v; simp
+    rw [← card_filter]; congr 1; ext v; simp
   have e2 : ∑ v : V, (if v ∈ L5 then 1 else 0) = #L5 := by
-    rw [sum_boole]; congr 1; ext v; simp
+    rw [← card_filter]; congr 1; ext v; simp
   have e3 : ∑ v : V, (if v ∈ L5 then nb G v H5 else 0) = cross G L5 H5 := by
     rw [← sum_filter]; unfold cross; congr 1; ext v; simp
   have e4 : ∑ v : V, 6 * nb G v univ = 6 * dsum G univ := by rw [← mul_sum]; rfl

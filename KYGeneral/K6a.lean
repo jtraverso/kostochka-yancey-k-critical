@@ -490,8 +490,8 @@ theorem MinCx.claim32 (hG : MinCx 6 G) {v : V} (hv : nb G v univ = 5) {X : Finse
     apply hScol
     refine (colorable_induce_iff H (by norm_num) S).2 ⟨φ, fun s hs t ht hst => hφ s hs t ht ?_⟩
     exact (glueG_adj_of_ne (fun h => hnotS s (Or.inl h) hs) (fun h => hnotS t (Or.inl h) ht)
-      (fun h => hyS (h ▸ hs)) (fun h => hyS (h ▸ ht))
-      (fun h => huS (h ▸ hs)) (fun h => huS (h ▸ ht))).1 hst
+      (fun h => hyS (by rw [← h]; exact hs)) (fun h => hyS (by rw [← h]; exact ht))
+      (fun h => huS (by rw [← h]; exact hs)) (fun h => huS (by rw [← h]; exact ht))).1 hst
   set W := insert y S with hW
   have hpW : pot 6 G W ≤ 18 + 28 := by
     have h1 := dsum_glueG_le (D := C) hnuy S hyS
