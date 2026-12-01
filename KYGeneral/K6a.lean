@@ -99,6 +99,7 @@ theorem MinCx.claim30 (hG : MinCx k G) {v : V} (hv : nb G v univ = k - 1)
   have hmu : mu H < mu G := by
     apply mu_lt_of_dsum_lt
     have := dsum_replT (k := k) hvw hv
+    rw [← hH] at this
     omega
   have hnc : ¬ ∃ φ : V → Fin (k - 1), PropCol H φ univ := by
     rintro ⟨φ', hφ'⟩
@@ -282,7 +283,8 @@ theorem MinCx.claim31 (hG : MinCx k G) (hk6 : 6 ≤ k) {X : Finset V} (hX : IsKc
     rw [univ_inter] at h1
     have h2 := dsum_insert G (notMem_erase v univ)
     rw [insert_erase (mem_univ v), nb_erase_self, hv] at h2
-    simp at h1
+    rw [← hH] at h1
+    simp only [List.length_cons, List.length_nil] at h1
     omega
   have hnc : ¬ H.Colorable (k - 1) := by
     intro hcol
@@ -437,6 +439,7 @@ theorem MinCx.claim32 (hG : MinCx 6 G) {v : V} (hv : nb G v univ = 5) {X : Finse
       unfold nb; exact sum_eq_zero fun w _ => if_neg (glueG_iso this w)
     rw [dsum_eq_of_isolated H (subset_univ _) hiso]
     have h1 := dsum_glueG_le (D := C) hnuy (univ \ insert y C) (by simp)
+    rw [← hH] at h1
     have h2 : insert y (univ \ insert y C) = univ \ C := by
       ext z; simp only [mem_insert, mem_sdiff, mem_univ, true_and]
       constructor

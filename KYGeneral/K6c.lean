@@ -133,7 +133,7 @@ theorem MinCx.fch_L1 (hG : MinCx k G) (hk6 : 6 ≤ k) {v : V} (hv : nb G v univ 
           have : u ∈ T := mem_clu.2 hs.symm
           exact huX (hTX this)
         have hc : #(clu G v) ≤ #(clu G u) := by
-          rw [← hT, hT1]; exact card_pos.2 ⟨u, self_mem_clu u⟩
+          rw [← hT, hT1]; exact card_pos.2 ⟨u, self_mem_clu (G := G) u⟩
         exact ⟨_, hG.claim21 hvu.symm hu1 hv hns hc,
           mem_erase.2 ⟨G.ne_of_adj hvu.symm, mem_clN.2 (Or.inl rfl)⟩⟩
       rw [hzero]
@@ -254,7 +254,7 @@ theorem MinCx.fch_L1 (hG : MinCx k G) (hk6 : 6 ≤ k) {v : V} (hv : nb G v univ 
         have := card_le_card hsub
         rw [card_pair (G.ne_of_adj hvw)] at this; omega
       have hcw : #(clu G v) ≤ #(clu G w) := by
-        rw [← hT, hT1]; exact card_pos.2 ⟨w, self_mem_clu w⟩
+        rw [← hT, hT1]; exact card_pos.2 ⟨w, self_mem_clu (G := G) w⟩
       have hXw := hG.claim21 hvw.symm hw hv (fun h => hns h.symm) hcw
       have hgive : ∀ z ∈ clu G w, tau2 k G z v = ((k : ℚ) - 3) / (((k : ℚ) - 1) * #(clu G w)) := by
         intro z hz
@@ -271,7 +271,7 @@ theorem MinCx.fch_L1 (hG : MinCx k G) (hk6 : 6 ≤ k) {v : V} (hv : nb G v univ 
         rw [if_pos ⟨hzd, hzK, hv, hInK, hzv'⟩, clu_eq_of_sameN hs.symm]
       have hin := inn_ge2 (k := k) (G := G) (by omega) v (clu G w)
       rw [sum_congr rfl hgive, sum_const, nsmul_eq_mul] at hin
-      have hcwpos : (0 : ℚ) < #(clu G w) := by exact_mod_cast card_pos.2 ⟨w, self_mem_clu w⟩
+      have hcwpos : (0 : ℚ) < #(clu G w) := by exact_mod_cast card_pos.2 ⟨w, self_mem_clu (G := G) w⟩
       have : (#(clu G w) : ℚ) * (((k : ℚ) - 3) / (((k : ℚ) - 1) * #(clu G w))) =
           ((k : ℚ) - 3) / ((k : ℚ) - 1) := by field_simp
       rw [this] at hin

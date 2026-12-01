@@ -72,7 +72,9 @@ theorem MinCx.claim24 (hG : MinCx 5 G) {x y : V} (hxy : x ≠ y) (hs : SameN G x
     norm_num [cA, thr] at this
   have hne : ∀ w ∈ C, ∀ w' ∈ C, w ≠ w' → ¬ G.Adj w w' → w ≠ x ∧ w ≠ y := by
     intro w hw w' hw' hww' hn
-    refine ⟨fun h => hn (h ▸ hxadj w' hw' (h ▸ hww').symm), fun h => hn (h ▸ hyadj w' hw' (h ▸ hww').symm)⟩
+    refine ⟨fun h => hn ?_, fun h => hn ?_⟩
+    · rw [h]; exact hxadj w' hw' (fun h' => hww' (h.trans h'.symm))
+    · rw [h]; exact hyadj w' hw' (fun h' => hww' (h.trans h'.symm))
   obtain ⟨hax, hay⟩ := hne a haC b hbC hab hnab
   obtain ⟨hbx, hby⟩ := hne b hbC a haC (Ne.symm hab) (fun h => hnab h.symm)
   set D : Finset V := {x, y} with hD
@@ -89,6 +91,7 @@ theorem MinCx.claim24 (hG : MinCx 5 G) {x y : V} (hxy : x ≠ y) (hs : SameN G x
       unfold nb; exact sum_eq_zero fun w _ => if_neg (glueG_iso this w)
     rw [dsum_eq_of_isolated H (subset_univ _) hiso]
     have h1 := dsum_glueG_le (D := D) hnab (univ \ insert b D) (by simp)
+    rw [← hH] at h1
     have h2 : insert b (univ \ insert b D) = univ \ D := by
       ext z; simp only [mem_insert, mem_sdiff, mem_univ, true_and]
       constructor
@@ -105,7 +108,7 @@ theorem MinCx.claim24 (hG : MinCx 5 G) {x y : V} (hxy : x ≠ y) (hs : SameN G x
     set φ1 := Function.update φ b (φ a)
     set T0 := ((C.erase x).erase y).erase b
     have hT0 : #T0 = 2 := by
-      rw [card_erase_of_mem (mem_erase.2 ⟨hby.symm ▸ hby, mem_erase.2 ⟨hbx, hbC⟩⟩),
+      rw [card_erase_of_mem (mem_erase.2 ⟨hby, mem_erase.2 ⟨hbx, hbC⟩⟩),
         card_erase_of_mem (mem_erase.2 ⟨Ne.symm hxy, hyC⟩), card_erase_of_mem hxC, hcardC]
     have hφ1a : φ1 a = φ a := Function.update_of_ne hab _ _
     have haT0 : a ∈ T0 := mem_erase.2 ⟨hab, mem_erase.2 ⟨hay, mem_erase.2 ⟨hax, haC⟩⟩⟩

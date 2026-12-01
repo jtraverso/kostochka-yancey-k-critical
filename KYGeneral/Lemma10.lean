@@ -199,9 +199,10 @@ theorem lemma10_core (hk : 2 ≤ k) (hcrit : VCrit k G) {A B : Finset V} (hAB : 
     intro x
     have hsub : univ \ L x ⊆ (Sᶜ.filter (G.Adj x)).image f := by
       intro col hcol
-      simp only [L, mem_sdiff, mem_univ, mem_filter, true_and, not_forall] at hcol
+      simp only [L, mem_sdiff, mem_univ, mem_filter, true_and] at hcol
+      push Not at hcol
       obtain ⟨w, hw, hxw, hfw⟩ := hcol
-      exact mem_image.2 ⟨w, mem_filter.2 ⟨hw, hxw⟩, not_not.1 hfw⟩
+      exact mem_image.2 ⟨w, mem_filter.2 ⟨hw, hxw⟩, hfw⟩
     have h1 := card_le_card hsub
     rw [card_sdiff_of_subset (subset_univ _), card_univ, Fintype.card_fin] at h1
     have h2 : #((Sᶜ.filter (G.Adj x)).image f) ≤ nb G x Sᶜ := by

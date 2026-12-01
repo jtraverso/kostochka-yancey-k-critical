@@ -94,7 +94,8 @@ theorem MinCx.twin_replace (hG : MinCx k G) {p u : V} (hpu : G.Adj u p)
     obtain ⟨φ, hφ⟩ := hG.propCol hSu
     apply hScol
     refine (colorable_induce_iff H hG.c_pos S).2 ⟨φ, fun s hs t ht hst => hφ s hs t ht ?_⟩
-    exact (replT_adj_of_ne (fun h => hp (h ▸ hs)) (fun h => hp (h ▸ ht))).1 hst
+    exact (replT_adj_of_ne (fun h => hp (by rw [← h]; exact hs))
+      (fun h => hp (by rw [← h]; exact ht))).1 hst
   have hnbu := nb_replT_p (k := k) hpu hu
   set S' := S.erase p
   have hnb1 : nb H p S' ≤ k - 1 := by
@@ -103,7 +104,10 @@ theorem MinCx.twin_replace (hG : MinCx k G) {p u : V} (hpu : G.Adj u p)
   have hcS' : 2 ≤ #S' := by
     have := nb_le_card H p S'
     omega
-  have hS'u : S' ≠ univ := fun he => notMem_erase p S (he ▸ mem_univ p)
+  have hS'u : S' ≠ univ := by
+    intro he
+    have : p ∈ S' := by rw [he]; exact mem_univ p
+    exact notMem_erase p S this
   have hpc : pot k G S' = pot k H S' :=
     pot_congr G S' fun s hs t ht => (replT_adj_of_ne (mem_erase.1 hs).1 (mem_erase.1 ht).1).symm
   have hpe := pot_erase H (k := k) hpS
@@ -135,7 +139,7 @@ lemma isTwin_replT {x y s t : V} (hs : s ≠ y) (ht : t ≠ y) (h : IsTwin G s t
   · subst hw
     rw [(replT G w x).adj_comm s w, (replT G w x).adj_comm t w, replT_adj_p hs, replT_adj_p ht]
     have := h.2 x
-    simp only [hs, ht, or_false]
+    simp only [Ne.symm hs, Ne.symm ht, or_false]
     rw [G.adj_comm x s, G.adj_comm x t]
     constructor
     · rintro (h1 | h1)
@@ -222,7 +226,7 @@ lemma twins_replT_gt {x y : V} (hns : ¬ SameN G x y) (hc : #(clu G y) ≤ #(clu
       intro q h1 h2
       obtain ⟨t, ht, rfl⟩ := mem_image.1 h1
       obtain ⟨t', ht', he⟩ := mem_image.1 h2
-      have : t = y := (Prod.mk.inj he).2
+      have : t = y := ((Prod.mk.inj he).2).symm
       exact hyx (this ▸ ht)
   have hdisj : Disjoint Q1 Q3 := by
     rw [disjoint_left]
@@ -243,7 +247,7 @@ lemma twins_replT_gt {x y : V} (hns : ¬ SameN G x y) (hc : #(clu G y) ≤ #(clu
         exact ⟨this.1.symm, SameN.symm this.2⟩
   have := card_le_card hsub
   rw [card_union_of_disjoint hdisj, hQ3] at this
-  have hpos := card_pos.2 ⟨y, self_mem_clu y⟩
+  have hpos := card_pos.2 ⟨y, self_mem_clu (G := G) y⟩
   change #AG < #AH
   omega
 
@@ -316,7 +320,7 @@ theorem MinCx.claim21_card (hG : MinCx k G) {x y : V} (hxy : G.Adj x y)
   have hk := hG.hk
   have hX := hG.claim21 hxy hx hy hns hc
   by_contra hne
-  have hpos := card_pos.2 ⟨y, self_mem_clu y⟩
+  have hpos := card_pos.2 ⟨y, self_mem_clu (G := G) y⟩
   obtain ⟨y', hy', hy'y⟩ : ∃ y' ∈ clu G y, y' ≠ y := by
     by_contra hcon
     push Not at hcon

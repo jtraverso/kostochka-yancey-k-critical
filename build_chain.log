@@ -1,70 +1,89 @@
-jobassign pid=35700 limit=10000MB: ok
-=== KYGeneral.Claim17 08:50:44
-  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
-  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
-  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+jobassign pid=13300 limit=10000MB: ok
+=== KYGeneral.Claim21 08:56:44
   [Fintype V]
   omit [Fintype V] in theorem ...
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
   [Fintype V]
   omit [Fintype V] in theorem ...
 exit 0
-=== KYGeneral.Twins 08:51:41
-KYGeneral/Twins.lean:168:55: error: omega could not prove the goal:
-a possible counterexample may satisfy the constraints
-  c ≥ 2
-  b ≥ 0
-  b + c ≥ 0
-  a ≥ 4
-  a - b - c ≥ 0
-where
- a := ↑k
- b := ↑(#X)
- c := ↑(#(Y \ X))
-KYGeneral/Twins.lean:262:83: error: `simp` made no progress
-KYGeneral/Twins.lean:264:4: error: omega could not prove the goal:
+=== KYGeneral.Lemma10 08:57:17
+KYGeneral/Lemma10.lean:79:34: error: Application type mismatch: The argument
+  hu
+has type
+  u ∈ insert v K'
+but is expected to have type
+  u ∈ K'
+in the application
+  hK'1 hu
+KYGeneral/Lemma10.lean:138:6: error: omega could not prove the goal:
 a possible counterexample may satisfy the constraints
   h ≥ 0
   g ≥ 0
-  f ≥ 1
+  g - h ≤ 0
+  f ≥ 0
   e ≥ 0
+  e - f ≥ 0
+  e - g ≤ -1
   d ≥ 0
-  d - g ≥ -2
-  d + e + 2*f ≥ 0
-  d + e + 2*f - h ≤ 0
-  c ≥ 4
+  b ≥ 0
+  b - d ≥ 1
+  a ≥ 1
 where
- c := ↑k
- d := ↑(dsum G T)
- e := ↑(dsum G {x, y})
- f := ↑(cross G T {x, y})
- g := ↑(dsum (addPairs G T [(a, b)]) univ)
- h := ↑(dsum H univ)
-KYGeneral/Twins.lean:305:62: error: Application type mismatch: The argument
-  hab
+ a := ↑c
+ b := ↑n
+ d := ↑(#S')
+ e := ↑(#(filter (D y) S))
+ f := ↑(#(filter (D y) (S \ K)))
+ g := ↑(#(L y))
+ h := ↑(#(filter (D y) S'))
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+KYGeneral/Lemma10.lean:195:24: error: Application type mismatch: The argument
+  disjoint_right.mp hAB ?m.372
 has type
-  a ≠ b
+  ?m.367 ∉ A
 but is expected to have type
-  ?m.1134 ≠ ?m.1135
+  v ∉ B
 in the application
-  two_sdr F hF hab
-KYGeneral/Twins.lean:349:37: error: Application type mismatch: The argument
-  htw
+  absurd hv (disjoint_right.mp hAB ?m.372)
+KYGeneral/Lemma10.lean:243:65: error: Application type mismatch: The argument
+  hLv
 has type
-  t ≠ w
+  ∀ v ∈ S, #(@filter V (D v) (fun a => instDecidableOr) S) + 1 ≤ #(L v)
 but is expected to have type
-  v ≠ ?m.199
+  ∀ v ∈ S, #(@filter V (D v) (fun a => propDecidable (D v a)) S) + 1 ≤ #(L v)
 in the application
-  Ne.symm htw
-KYGeneral/Twins.lean:358:53: error: Application type mismatch: The argument
-  htu
-has type
-  t ≠ u
-but is expected to have type
-  u ≠ t
-in the application
-  SameN.adj_iff hs (Ne.symm (SimpleGraph.ne_of_adj G hvu)) htu
-exit 1
-FAILED KYGeneral.Twins
+  kernel_list_color ?m.956 D S hkp L hLv
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+  [Fintype V]
+  omit [Fintype V] in theorem ...
+KYGeneral/Lemma10.lean:407:52: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 3
+  0 ≤ c ≤ 2
+  b ≥ 2
+where
+ b := ↑k
+ c := ↑(nb G a B)
+ d := ↑(n - 1)
+KYGeneral/Lemma10.lean:415:52: error: omega could not prove the goal:
+a possible counterexample may satisfy the constraints
+  d ≥ 3
+  0 ≤ c ≤ 2
+  a ≥ 2
+where
+FAILED KYGeneral.Lemma10
