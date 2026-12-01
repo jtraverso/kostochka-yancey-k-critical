@@ -1,89 +1,62 @@
-jobassign pid=13300 limit=10000MB: ok
-=== KYGeneral.Claim21 08:56:44
-  [Fintype V]
-  omit [Fintype V] in theorem ...
+jobassign pid=27788 limit=10000MB: ok
+=== KYGeneral.Lemma10 08:59:06
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
+  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
+  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
   [Fintype V]
   omit [Fintype V] in theorem ...
 exit 0
-=== KYGeneral.Lemma10 08:57:17
-KYGeneral/Lemma10.lean:79:34: error: Application type mismatch: The argument
-  hu
+=== KYGeneral.Glue 08:59:39
+KYGeneral/Glue.lean:41:6: error: Type mismatch
+  h
 has type
-  u ∈ insert v K'
+  s ≠ b ∧ t ≠ b ∧ G.Adj s t
 but is expected to have type
-  u ∈ K'
-in the application
-  hK'1 hu
-KYGeneral/Lemma10.lean:138:6: error: omega could not prove the goal:
-a possible counterexample may satisfy the constraints
-  h ≥ 0
-  g ≥ 0
-  g - h ≤ 0
-  f ≥ 0
-  e ≥ 0
-  e - f ≥ 0
-  e - g ≤ -1
-  d ≥ 0
-  b ≥ 0
-  b - d ≥ 1
-  a ≥ 1
-where
- a := ↑c
- b := ↑n
- d := ↑(#S')
- e := ↑(#(filter (D y) S))
- f := ↑(#(filter (D y) (S \ K)))
- g := ↑(#(L y))
- h := ↑(#(filter (D y) S'))
-  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
-  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
-  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
-  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
-  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
-  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
-  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
-  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
-  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
-  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
-KYGeneral/Lemma10.lean:195:24: error: Application type mismatch: The argument
-  disjoint_right.mp hAB ?m.372
+  G.Adj s t
+KYGeneral/Glue.lean:42:6: error: Type mismatch
+  And.symm h
 has type
-  ?m.367 ∉ A
+  (s ≠ b ∧ G.Adj t s) ∧ t ≠ b
 but is expected to have type
-  v ∉ B
-in the application
-  absurd hv (disjoint_right.mp hAB ?m.372)
-KYGeneral/Lemma10.lean:243:65: error: Application type mismatch: The argument
-  hLv
+  G.Adj s t
+KYGeneral/Glue.lean:43:42: error: Application type mismatch: The argument
+  h
 has type
-  ∀ v ∈ S, #(@filter V (D v) (fun a => instDecidableOr) S) + 1 ≤ #(L v)
+  G.Adj s t
 but is expected to have type
-  ∀ v ∈ S, #(@filter V (D v) (fun a => propDecidable (D v a)) S) + 1 ≤ #(L v)
+  s ≠ b ∧ t ≠ b ∧ G.Adj s t
 in the application
-  kernel_list_color ?m.956 D S hkp L hLv
-  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
-  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
-  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
-  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
-  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
-  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
-  i̵f̵_̵t̵r̵u̵e̵i̲t̲e̲_̲t̲r̲u̲e̲
-  i̵f̵_̵f̵a̵l̵s̵e̵i̲t̲e̲_̲f̲a̲l̲s̲e̲
-  [Fintype V]
-  omit [Fintype V] in theorem ...
-KYGeneral/Lemma10.lean:407:52: error: omega could not prove the goal:
-a possible counterexample may satisfy the constraints
-  d ≥ 3
-  0 ≤ c ≤ 2
-  b ≥ 2
-where
- b := ↑k
- c := ↑(nb G a B)
- d := ↑(n - 1)
-KYGeneral/Lemma10.lean:415:52: error: omega could not prove the goal:
-a possible counterexample may satisfy the constraints
-  d ≥ 3
-  0 ≤ c ≤ 2
-  a ≥ 2
-where
-FAILED KYGeneral.Lemma10
+  Or.inl h
+  hsb
+  [apply] simp only [glueG, SimpleGraph.fromRel_adj, hs, ht, htb, hsa, hta, not_false_eq_true, true_and, false_and,
+    or_false]
+  htb
+  [apply] simp only [glueG, SimpleGraph.fromRel_adj, hs, ht, hsb, hsa, hta, not_false_eq_true, true_and, false_and,
+    or_false]
+KYGeneral/Glue.lean:74:56: error: Application type mismatch: The argument
+  rfl
+has type
+  ?m.35 = ?m.35
+but is expected to have type
+  True
+in the application
+  And.intro rfl
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+  [apply] _hbS
+exit 1
+FAILED KYGeneral.Glue

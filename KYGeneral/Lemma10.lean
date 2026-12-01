@@ -73,11 +73,11 @@ lemma kernel_exists (I J : Finset V) (D : V → V → Prop) (hirr : ∀ u, ¬ D 
         · exact hb x (mem_filter.2 ⟨hxT, hxI⟩) hbx
         · exact hnx (hJ b hbJ x hxJ hbx)
       intro u hu v hv
-      rcases mem_insert.1 hu with rfl | hu <;> rcases mem_insert.1 hv with rfl | hv
-      · exact hirr _
-      · exact hbx v hv
-      · exact (mem_filter.1 (hK'1 hu)).2.2
-      · exact hK'2 u hu v hv
+      rcases mem_insert.1 hu with hub | hu' <;> rcases mem_insert.1 hv with hvb | hv'
+      · rw [hub, hvb]; exact hirr _
+      · rw [hub]; exact hbx v hv'
+      · rw [hvb]; exact (mem_filter.1 (hK'1 hu')).2.2
+      · exact hK'2 u hu' v hv'
     · intro v hv hvK
       have hvb : v ≠ b := fun h => hvK (h ▸ mem_insert_self b K')
       by_cases hvD : D v b
@@ -133,7 +133,8 @@ lemma kernel_list_color {c : ℕ} (hc : 0 < c) (D : V → V → Prop) :
       omega
     · have : L' y = L y := erase_eq_of_notMem hαy
       rw [this]
-      have := card_le_card (filter_subset_filter (D y) (sdiff_subset : S' ⊆ S))
+      have h5 : #(S'.filter (D y)) ≤ #(S.filter (D y)) :=
+        card_le_card (filter_subset_filter (D y) sdiff_subset)
       have := hL y hyS
       omega
   obtain ⟨f', hf'1, hf'2⟩ := ih _ hlt S' rfl (fun T hT => hkp T (hT.trans sdiff_subset)) L' hL'
@@ -192,7 +193,7 @@ theorem lemma10_core (hk : 2 ≤ k) (hcrit : VCrit k G) {A B : Finset V} (hAB : 
       rcases h with h | h | h
       · exact Or.inl ⟨h.2.1, h.1, h.2.2.symm⟩
       · exact absurd hu (disjoint_left.1 hAB h.1)
-      · exact absurd hv (disjoint_right.1 hAB h.2.1))
+      · exact absurd h.2.1 (disjoint_right.1 hAB hv))
   set L : V → Finset (Fin (k - 1)) := fun x =>
     univ.filter fun col => ∀ w ∈ Sᶜ, G.Adj x w → f w ≠ col
   have hLcard : ∀ x, k - 1 ≤ #(L x) + nb G x Sᶜ := by
@@ -240,7 +241,7 @@ theorem lemma10_core (hk : 2 ≤ k) (hcrit : VCrit k G) {A B : Finset V} (hAB : 
       have h3 := hB v hvB
       have h4 : nb G v S = nb G v A + nb G v B := nb_union G v hAB
       omega
-  obtain ⟨g, hg1, hg2⟩ := kernel_list_color (by omega) D S hkp L hLv
+  obtain ⟨g, hg1, hg2⟩ := kernel_list_color (by omega) D S hkp L (fun v hv => by convert hLv v hv)
   apply hcrit.not_propCol (fun x => if x ∈ S then g x else f x)
   intro u _ v _ huv
   by_cases hu : u ∈ S <;> by_cases hv : v ∈ S <;> simp only [hu, hv, if_true, if_false]
@@ -404,17 +405,25 @@ theorem cor11_i (hk : 2 ≤ k) (hcrit : VCrit k G) : ∀ n, ∀ A B : Finset V, 
     rw [← card_pos, card_union_of_disjoint hAB]; omega
   rcases lemma10_i hk hcrit hAB hne hAind hA hB with ⟨a, ha, hab⟩ | ⟨b, hb, hba⟩
   · have hA' := card_erase_of_mem ha
-    have := ih (n - 1) (by omega) (A.erase a) B (by omega)
+    have hApos : 1 ≤ #A := card_pos.2 ⟨a, ha⟩
+    have e1 : n - 1 < n := by omega
+    have e2 : #(A.erase a) + #B = n - 1 := by omega
+    have e3 : 3 ≤ n - 1 := by omega
+    have := ih (n - 1) e1 (A.erase a) B e2
       (disjoint_of_subset_left (erase_subset a A) hAB)
       (fun u hu v hv => hAind u (mem_of_mem_erase hu) v (mem_of_mem_erase hv))
-      (fun x hx => hA x (mem_of_mem_erase hx)) hB (by omega)
+      (fun x hx => hA x (mem_of_mem_erase hx)) hB e3
     have hc := cross_insert_left (G := G) a (notMem_erase a A) B
     rw [insert_erase ha] at hc
     omega
   · have hB' := card_erase_of_mem hb
-    have := ih (n - 1) (by omega) A (B.erase b) (by omega)
+    have hBpos : 1 ≤ #B := card_pos.2 ⟨b, hb⟩
+    have e1 : n - 1 < n := by omega
+    have e2 : #A + #(B.erase b) = n - 1 := by omega
+    have e3 : 3 ≤ n - 1 := by omega
+    have := ih (n - 1) e1 A (B.erase b) e2
       (disjoint_of_subset_right (erase_subset b B) hAB) hAind hA
-      (fun x hx => hB x (mem_of_mem_erase hx)) (by omega)
+      (fun x hx => hB x (mem_of_mem_erase hx)) e3
     have hc := cross_insert_left (G := G) b (notMem_erase b B) A
     rw [insert_erase hb] at hc
     rw [cross_comm G A B, hc, cross_comm]
@@ -442,17 +451,25 @@ theorem cor11_ii (hk : 2 ≤ k) (hcrit : VCrit k G) : ∀ n, ∀ A B : Finset V,
     rw [← card_pos, card_union_of_disjoint hAB]; omega
   rcases lemma10_ii hk hcrit hAB hne hAind hA hB with ⟨a, ha, hab⟩ | ⟨b, hb, hba⟩
   · have hA' := card_erase_of_mem ha
-    have := ih (n - 1) (by omega) (A.erase a) B (by omega)
+    have hApos : 1 ≤ #A := card_pos.2 ⟨a, ha⟩
+    have e1 : n - 1 < n := by omega
+    have e2 : #(A.erase a) + #B = n - 1 := by omega
+    have e3 : 3 ≤ n - 1 := by omega
+    have := ih (n - 1) e1 (A.erase a) B e2
       (disjoint_of_subset_left (erase_subset a A) hAB)
       (fun u hu v hv => hAind u (mem_of_mem_erase hu) v (mem_of_mem_erase hv))
-      (fun x hx => hA x (mem_of_mem_erase hx)) hB (by omega)
+      (fun x hx => hA x (mem_of_mem_erase hx)) hB e3
     have hc := cross_insert_left (G := G) a (notMem_erase a A) B
     rw [insert_erase ha] at hc
     omega
   · have hB' := card_erase_of_mem hb
-    have := ih (n - 1) (by omega) A (B.erase b) (by omega)
+    have hBpos : 1 ≤ #B := card_pos.2 ⟨b, hb⟩
+    have e1 : n - 1 < n := by omega
+    have e2 : #A + #(B.erase b) = n - 1 := by omega
+    have e3 : 3 ≤ n - 1 := by omega
+    have := ih (n - 1) e1 A (B.erase b) e2
       (disjoint_of_subset_right (erase_subset b B) hAB) hAind hA
-      (fun x hx => hB x (mem_of_mem_erase hx)) (by omega)
+      (fun x hx => hB x (mem_of_mem_erase hx)) e3
     have hc := cross_insert_left (G := G) b (notMem_erase b B) A
     rw [insert_erase hb] at hc
     rw [cross_comm G A B, hc, cross_comm]
