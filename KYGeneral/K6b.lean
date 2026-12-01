@@ -189,17 +189,14 @@ lemma fch_H1 (hk : 3 ≤ k) {v : V} (hv : k + 1 ≤ nb G v univ) :
     (k : ℚ) - 2 / ((k : ℚ) - 1) ≤ fch k G v := by
   have hin := inn_zero (G := G) (k := k) v (by omega)
   have hout2 : ∑ x, tau2 k G v x = 0 := sum_eq_zero fun x _ => by
-    unfold tau2; rw [if_neg (fun h => by omega)]
-  set num : ℚ := (nb G v univ : ℚ) - k + 2 / ((k : ℚ) - 1)
-  have hout1 : ∑ x, tau1 k G v x = (nb G v (lowS k G) : ℚ) * (num / (nb G v (lowS k G) : ℚ)) := by
+    unfold tau2; rw [if_neg (fun h => by have := h.1; omega)]
+  have hcnt : #(univ.filter fun x => k + 1 ≤ nb G v univ ∧ nb G x univ = k - 1 ∧ G.Adj v x) =
+      nb G v (lowS k G) := by
+    rw [nb_eq_card]; congr 1; ext x; simp [lowS, hv]
+  have hout1 : ∑ x, tau1 k G v x = (nb G v (lowS k G) : ℚ) *
+      (((nb G v univ : ℚ) - k + 2 / ((k : ℚ) - 1)) / (nb G v (lowS k G) : ℚ)) := by
     unfold tau1
-    rw [← sum_filter, sum_const, nsmul_eq_mul]
-    congr 2
-    rw [nb_eq_card]
-    congr 1
-    ext x
-    simp only [lowS, mem_filter, mem_univ, true_and, hv]
-    tauto
+    rw [← sum_filter, sum_const, nsmul_eq_mul, hcnt]
   unfold fch
   rw [hin, sum_add_distrib, hout1, hout2]
   have hk1 : (0 : ℚ) < (k : ℚ) - 1 := by
@@ -209,14 +206,19 @@ lemma fch_H1 (hk : 3 ≤ k) {v : V} (hv : k + 1 ≤ nb G v univ) :
   push_cast at hd
   have hc0 : 0 < 2 / ((k : ℚ) - 1) := div_pos (by norm_num) hk1
   rcases Nat.eq_zero_or_pos (nb G v (lowS k G)) with h0 | hpos
-  · rw [h0]; simp; linarith
-  · rw [mul_div_cancel₀ _ (by exact_mod_cast hpos.ne')]
-    simp only [num]
+  · rw [h0]
+    simp only [Nat.cast_zero, zero_mul, zero_add, add_zero, sub_zero]
+    linarith
+  · have hlc : (nb G v (lowS k G) : ℚ) ≠ 0 := by exact_mod_cast hpos.ne'
+    have e : (nb G v (lowS k G) : ℚ) * (((nb G v univ : ℚ) - k + 2 / ((k : ℚ) - 1)) /
+        (nb G v (lowS k G) : ℚ)) = (nb G v univ : ℚ) - k + 2 / ((k : ℚ) - 1) := by
+      field_simp
+    rw [e]
     linarith
 
 lemma fch_H0 {v : V} (hk : 2 ≤ k) (hv : nb G v univ = k) : fch k G v = k := by
   unfold fch
-  rw [inn_zero v (by omega), out_zero v (by omega) (fun x h => by omega), hv]
+  rw [inn_zero v (by omega), out_zero v (by omega) (fun x h => by have := h.1; omega), hv]
   ring
 
 end KYGeneral

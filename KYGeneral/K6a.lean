@@ -83,6 +83,7 @@ theorem MinCx.claim30 (hG : MinCx k G) {v : V} (hv : nb G v univ = k - 1)
       have := hX _ hK (erase_subset _ _)
       exact notMem_erase w _ this
     · have := hG.claim21_card hvw.symm hw1 hv (fun h => hns h.symm) hc
+      rw [← hT] at this
       omega
   by_contra hlt
   push Not at hlt
@@ -93,7 +94,7 @@ theorem MinCx.claim30 (hG : MinCx k G) {v : V} (hv : nb G v univ = k - 1)
     have htw : t ≠ w := fun h => hwT (h ▸ htT)
     by_cases htv : t = v
     · rw [htv]; exact hvw
-    · exact (hs.adj_iff (Ne.symm hwv) (Ne.symm htw)).1 hvw
+    · exact (hs.adj_iff hwv (Ne.symm htw)).1 hvw
   -- the clone construction
   set H := replT G w v with hH
   have hmu : mu H < mu G := by
@@ -148,7 +149,7 @@ theorem MinCx.claim30 (hG : MinCx k G) {v : V} (hv : nb G v univ = k - 1)
         by_cases hyv : y = v
         · rw [← hyv]; exact hxy.symm
         · have hxv' : x ≠ v := fun h => hxT (h ▸ self_mem_clu v)
-          exact (hs.adj_iff (Ne.symm hxv') (fun h => hxT (h ▸ hyT))).2 hxy.symm
+          exact (hs.adj_iff hxv' (fun h => hxT (by rw [h]; exact hyT))).2 hxy.symm
       have hyw : y ≠ w := fun h => hwT (h ▸ hyT)
       have h1 : φ' x ≠ φ' y := hφ' x (mem_univ _) y (mem_univ _) ((replT_adj_of_ne hxw hyw).2 hxy)
       have hxv' : x ≠ v := fun h => hxT (h ▸ self_mem_clu v)
@@ -197,9 +198,13 @@ theorem MinCx.claim31 (hG : MinCx k G) (hk6 : 6 ≤ k) {X : Finset V} (hX : IsKc
   by_contra hcon
   push Not at hcon
   set Y := X.filter fun y => k + 1 ≤ nb G y univ
-  set X0 := (X.erase v).filter fun y => nb G y univ = k
+  obtain ⟨X0, hX0d⟩ : ∃ X0 : Finset V, X0 = (X.erase v).filter fun y => nb G y univ = k :=
+    ⟨_, rfl⟩
+  have hmemX0 : ∀ y, y ∈ X0 ↔ y ∈ X.erase v ∧ nb G y univ = k := by
+    intro y; rw [hX0d, mem_filter]
   have hXe : #(X.erase v) = k - 2 := by rw [card_erase_of_mem hvX, hX.1]; omega
   have hX0 : k - 2 ≤ 2 * #X0 := by
+    rw [hX0d]
     have hsplit := card_filter_add_card_filter_not (s := X.erase v)
       (fun y => nb G y univ = k)
     have hsub : (X.erase v).filter (fun y => ¬ nb G y univ = k) ⊆ Y := by
@@ -235,12 +240,12 @@ theorem MinCx.claim31 (hG : MinCx k G) (hk6 : 6 ≤ k) {X : Finset V} (hX : IsKc
       intro y hy
       rcases mem_insert.1 hy with rfl | hy
       · exact mem_filter.2 ⟨hvX, hvu.symm⟩
-      · exact mem_filter.2 ⟨mem_of_mem_erase (mem_filter.1 hy).1, hcon2 y hy⟩
+      · exact mem_filter.2 ⟨mem_of_mem_erase ((hmemX0 y).1 hy).1, hcon2 y hy⟩
     have := card_le_card hsub
-    rw [card_insert_of_notMem (fun h => (mem_erase.1 (mem_filter.1 h).1).1 rfl), ← nb_eq_card]
+    rw [card_insert_of_notMem (fun h => (mem_erase.1 ((hmemX0 v).1 h).1).1 rfl), ← nb_eq_card]
       at this
     omega
-  obtain ⟨hwXe, hwk⟩ := mem_filter.1 hwX0
+  obtain ⟨hwXe, hwk⟩ := (hmemX0 w).1 hwX0
   have hwX : w ∈ X := mem_of_mem_erase hwXe
   have hwv : w ≠ v := (mem_erase.1 hwXe).1
   -- the two outside neighbours of `w`
@@ -281,8 +286,10 @@ theorem MinCx.claim31 (hG : MinCx k G) (hk6 : 6 ≤ k) {X : Finset V} (hX : IsKc
     apply mu_lt_of_dsum_lt
     have h1 := dsum_addPairs_le (G := G) R univ [(u, a), (u, b)]
     rw [univ_inter] at h1
-    have h2 := dsum_insert G (notMem_erase v univ)
-    rw [insert_erase (mem_univ v), nb_erase_self, hv] at h2
+    have h2 : dsum G univ = dsum G R + 2 * (k - 1) := by
+      have := dsum_insert G (notMem_erase v univ)
+      rw [insert_erase (mem_univ v), nb_erase_self, hv] at this
+      exact this
     rw [← hH] at h1
     simp only [List.length_cons, List.length_nil] at h1
     omega
@@ -362,6 +369,7 @@ theorem MinCx.claim32 (hG : MinCx 6 G) {v : V} (hv : nb G v univ = 5) {X : Finse
     (hX : IsKc 6 G X) (hvX : v ∈ X) : #(clu G v) = 1 := by
   set C := clu G v with hCdef
   have h20 := hG.claim20 hv hX hvX
+  rw [← hCdef] at h20
   have hCX : C ⊆ X := clu_subset_clique hG hv hX hvX
   have hvC : v ∈ C := self_mem_clu v
   by_contra hne
@@ -409,9 +417,11 @@ theorem MinCx.claim32 (hG : MinCx 6 G) {v : V} (hv : nb G v univ = 5) {X : Finse
       · exact mem_filter.2 ⟨(mem_sdiff.1 hz).1, hyz⟩
     have hzC : z ∉ C := (mem_sdiff.1 hz).2
     have := card_le_card hsub
-    rw [card_insert_of_notMem (by simp only [mem_insert, mem_singleton, not_or]
-      exact ⟨Ne.symm hv2v, fun h => hzC (h ▸ hvC)⟩),
-      card_pair (fun h => hzC (h ▸ hv2C)), ← nb_eq_card] at this
+    have hvn : v ∉ ({v2, z} : Finset V) := by
+      simp only [mem_insert, mem_singleton, not_or]
+      exact ⟨Ne.symm hv2v, fun h => hzC (by rw [← h]; exact hvC)⟩
+    have hv2z : v2 ≠ z := fun h => hzC (by rw [← h]; exact hv2C)
+    rw [card_insert_of_notMem hvn, card_pair hv2z, ← nb_eq_card] at this
     omega
   obtain ⟨u, huR3⟩ : R3.Nonempty := card_pos.1 (by omega)
   have huX : u ∈ X := (mem_sdiff.1 huR3).1
@@ -428,7 +438,8 @@ theorem MinCx.claim32 (hG : MinCx 6 G) {v : V} (hv : nb G v univ = 5) {X : Finse
   have hNv2 : ∀ w, G.Adj v2 w → w ∉ C → w ∈ R3 ∨ w = y := by
     intro w hvw hwC
     apply hNv w _ hwC
-    exact (hs2.adj_iff (fun h => hwC (h ▸ hvC)) (fun h => hwC (h ▸ hv2C))).2 hvw
+    exact (hs2.adj_iff (fun h : w = v => hwC (by rw [h]; exact hvC))
+      (fun h : w = v2 => hwC (by rw [h]; exact hv2C))).2 hvw
   set H := glueG G C u y with hH
   have hmu : mu H < mu G := by
     apply mu_lt_of_dsum_lt

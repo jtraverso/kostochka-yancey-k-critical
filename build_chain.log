@@ -1,97 +1,22 @@
-jobassign pid=11476 limit=10000MB: ok
-=== KYGeneral.K5 09:03:47
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-exit 0
-=== KYGeneral.K6a 09:04:24
+jobassign pid=36524 limit=10000MB: ok
+=== KYGeneral.K6a 09:09:03
   [Fintype V]
   omit [Fintype V] in theorem ...
-KYGeneral/K6a.lean:86:6: error: omega could not prove the goal:
-a possible counterexample may satisfy the constraints
-  c ≥ 0
-  b ≥ 3
-  a ≥ 2
-  a - c ≤ 0
-where
- a := ↑(#T)
- b := ↑(nb G w univ)
- c := ↑(#(clu G w))
-KYGeneral/K6a.lean:96:33: error: Application type mismatch: The argument
-  hwv
-has type
-  w ≠ v
-but is expected to have type
-  v ≠ ?m.296
-in the application
-  Ne.symm hwv
-KYGeneral/K6a.lean:151:37: error: Application type mismatch: The argument
-  hxv'
-has type
-  x ≠ v
-but is expected to have type
-  v ≠ ?m.796
-in the application
-  Ne.symm hxv'
-KYGeneral/K6a.lean:151:58: error: invalid `▸` notation, expected result type of cast is 
-  x ∈ T
-however, the equality 
-  h
-of type 
-  ?m.796 = y
-does not contain the expected result type on either the left or the right hand side
-KYGeneral/K6a.lean:211:4: error: omega could not prove the goal:
-a possible counterexample may satisfy the constraints
-  d ≥ 0
-  c ≥ 0
-  b ≥ 0
-  b + c ≥ 4
-  b + c - 2*d ≥ 1
-  a ≥ 0
-  a - c ≥ 0
-  2*a - b - c ≤ 0
-where
- a := ↑(#Y)
- b := ↑(#({y ∈ X.erase v | nb G y univ = k}))
- c := ↑(#({a ∈ X.erase v | ¬nb G a univ = k}))
- d := ↑(#X0)
-KYGeneral/K6a.lean:242:4: error: omega could not prove the goal:
-a possible counterexample may satisfy the constraints
-  e ≥ 0
-  d ≥ 0
-  d - e ≥ 1
-  c ≥ 0
-  b ≥ 4
-  b - 2*c ≤ 0
-  b - 2*d ≥ -1
-  a ≥ 0
-  2*a - b ≤ 0
-where
- a := ↑(#Y)
- b := ↑(k - 2)
- c := ↑(#X0)
- d := ↑(nb G u X)
- e := ↑(#({y ∈ X.erase v | nb G y univ = k}))
-KYGeneral/K6a.lean:288:4: error: omega could not prove the goal:
-a possible counterexample may satisfy the constraints
-  i ≥ 0
-  h ≥ 0
-  g ≥ 0
-  g - h ≥ -4
-  f ≥ 6
-  2*f - h + i ≤ 2
-  2*f + i ≥ 2
-  e ≥ 0
-  2*e - f ≤ -1
-  d ≥ 0
-  2*d - f ≥ -2
-FAILED KYGeneral.K6a
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+exit 0
+=== KYGeneral.K6b 09:09:45
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+KYGeneral/K6b.lean:195:30: error: No applicable extensionality theorem found for type
+  ℕ
+Note: Extensionality theorems can be registered by marking them with the `[ext]` attribute
+  zero_add
+  [apply] simp only [Nat.cast_zero, zero_mul, add_zero, sub_zero]
+exit 1
+FAILED KYGeneral.K6b
