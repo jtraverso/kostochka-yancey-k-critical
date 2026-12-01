@@ -9,3 +9,4 @@ checks/
 build.log
 _*.lean
 papers/
+build_chain.log
