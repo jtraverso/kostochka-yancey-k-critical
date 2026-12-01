@@ -1,22 +1,28 @@
-jobassign pid=36524 limit=10000MB: ok
-=== KYGeneral.K6a 09:09:03
-  [Fintype V]
-  omit [Fintype V] in theorem ...
+jobassign pid=18568 limit=10000MB: ok
+=== KYGeneral.K6c 09:13:30
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
   i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
   i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
   i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
   i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
 exit 0
-=== KYGeneral.K6b 09:09:45
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-KYGeneral/K6b.lean:195:30: error: No applicable extensionality theorem found for type
-  ℕ
-Note: Extensionality theorems can be registered by marking them with the `[ext]` attribute
-  zero_add
-  [apply] simp only [Nat.cast_zero, zero_mul, add_zero, sub_zero]
+=== KYGeneral.Main 09:14:22
+  [Fintype V]
+  omit [Fintype V] in theorem ...
+KYGeneral/Main.lean:55:74: error: Type mismatch
+  mem_univ v
+has type
+  v ∈ univ
+but is expected to have type
+  v ∈ (univ.erase v).erase v
+KYGeneral/Main.lean:62:20: error(lean.invalidField): Invalid field notation: Field projection operates on types of the form `C ...` where C is a constant. The expression
+  SimpleGraph.deleteEdges_le ?m.205 ?m.208
+has type `?m.204.1 ?m.206 ?m.207` which does not have the necessary form.
 exit 1
-FAILED KYGeneral.K6b
+FAILED KYGeneral.Main

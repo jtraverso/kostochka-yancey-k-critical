@@ -192,7 +192,7 @@ lemma fch_H1 (hk : 3 ≤ k) {v : V} (hv : k + 1 ≤ nb G v univ) :
     unfold tau2; rw [if_neg (fun h => by have := h.1; omega)]
   have hcnt : #(univ.filter fun x => k + 1 ≤ nb G v univ ∧ nb G x univ = k - 1 ∧ G.Adj v x) =
       nb G v (lowS k G) := by
-    rw [nb_eq_card]; congr 1; ext x; simp [lowS, hv]
+    rw [nb_eq_card G v (lowS k G)]; refine congrArg Finset.card ?_; ext x; simp [lowS, hv]
   have hout1 : ∑ x, tau1 k G v x = (nb G v (lowS k G) : ℚ) *
       (((nb G v univ : ℚ) - k + 2 / ((k : ℚ) - 1)) / (nb G v (lowS k G) : ℚ)) := by
     unfold tau1

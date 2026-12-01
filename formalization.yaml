@@ -1,0 +1,126 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Kostochka–Yancey: Ore's conjecture is almost true (edges of k-critical graphs, all k ≥ 4)"
+  description: >-
+    A Lean 4 / Mathlib proof of Theorem 3 of A. V. Kostochka and M. Yancey, "Ore's conjecture is
+    almost true" (J. Combin. Theory Ser. B 109 (2014)): for every k ≥ 4, every k-critical graph G
+    on n vertices has at least ⌈((k+1)(k-2)n - k(k-3)) / (2(k-1))⌉ edges
+    (KYGeneralThm.kostochka_yancey; integer form kostochka_yancey_int). A graph is k-critical if
+    it is not (k-1)-colourable but every proper subgraph (G.Subgraph different from ⊤) is
+    (k-1)-colourable (KYGeneralThm.IsCritical). Also proved: the existence part of Theorem 5 (a
+    graph all of whose nonempty vertex sets W satisfy (k-2)(k+1)|W| - 2(k-1)e(G[W]) > k(k-3) is
+    (k-1)-colourable, KYGeneralThm.colorable_of_sparse) and the sharpness of the bound for
+    n = k (K_k is k-critical and attains it, isCritical_top and top_attains). The proof follows
+    the potential method of the paper: a minimal counterexample in the order "fewer edges, or as
+    many edges and more pairs of vertices with equal closed neighbourhoods"; the graph Y(G,R,φ)
+    and Claims 14, 15 and 17 (with Lemma 16); Claims 18, 20, 21; kernel-perfect orientations,
+    Hall's theorem, Lemma 10 and Corollary 11; the cases k = 5 (Claims 24–29) and k ≥ 6
+    (Claims 30–36, discharging with rational charges). The case k = 4 is imported from the
+    registered formalization of Kostochka–Yancey's "Ore's conjecture for k = 4"
+    (PALOMAR-2026-10-13-000005, pinned lake dependency).
+  authors:
+    - "Juan Pablo Traverso Gianini"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Juan Pablo Traverso Gianini"
+
+classification:
+  arxiv: ["math.CO"]
+  msc2020: ["05C15", "05C35"]
+
+repository:
+  role: "substantive-development"
+
+sources:
+  - title: "Ore's conjecture is almost true"
+    authors:
+      - "Alexandr V. Kostochka"
+      - "Matthew Yancey"
+    id: "arXiv:1209.1050"
+    type: "paper"
+    location: "J. Combin. Theory Ser. B 109 (2014) 73–101: Theorem 3, Theorem 5 (existence of the colouring), Sections 2–4 (Lemmas 8–10, Corollary 11, Claims 12–36), the case n = k of Theorem 37."
+    relationship: "formalizes"
+    note: >-
+      The statement is the paper's Theorem 3 for k ≥ 4. Details filled in or proved differently:
+      (a) the induction runs over vertex-critical graphs (every proper induced subgraph
+      (k-1)-colourable), which only strengthens the hypothesis used, and the minimal
+      counterexample is encoded by an explicit natural-number measure; (b) Claim 30 does not
+      treat a neighbour of degree k-1 explicitly; this case is derived from Claims 18 and 21;
+      (c) the second half of Claim 21 ("t = 1") is proved from Claim 18; (d) Lemma 16 is proved
+      in the form needed (at most i pairs, greedy pairing of the two largest weights, or a star),
+      and Lemma 10 is reduced to an assignment with capacities d_A(b) - 2 obtained from Hall's
+      theorem, in the case where A is the independent side (the only case used); (e) edge cuts
+      of size at least k-1 in critical graphs are proved by permuting the colours of one side
+      (Hall's theorem). The formalization is by a different author; the article's authors were
+      not involved.
+    license: "all rights reserved"
+    author_endorsement: "not-contacted"
+
+related_formalizations:
+  - id: "PALOMAR-2026-10-13-000005 v2 (jtraverso/grotzsch-ore @ ff6d512)"
+    relationship: "builds-on"
+    note: "Pinned dependency: the case k = 4 (Grotzsch.five_mul_card_le, Kostochka–Yancey's Ore's conjecture for k = 4) is imported, not copied."
+
+status:
+  scope: >-
+    Theorem 3 for all k ≥ 4, the existence part of Theorem 5, and the sharpness of Theorem 3
+    for n = k. Not formalized: the running time of the colouring algorithm of Theorem 5, the
+    remaining sharpness constructions of Theorem 37 (Figure 1, Hajós construction),
+    Corollaries 6 and 7 (they need Gallai's theorem for k+2 ≤ n ≤ 2k-1), and the applications of
+    Section 6.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: "agent"
+      models: ["Claude Opus 5.5"]
+      framework: "Claude Code (Anthropic)"
+      tool_setup: >-
+        Statement design, all proofs (KYGeneral/*.lean) and the packaging, checked with Lean
+        against the pinned dependency, #print axioms and a comparison of the elaborated Challenge
+        and Solution statements and definitions (pp.all) (Lean v4.35.0-rc3, Mathlib
+        c55e6e786f49471c72fbddbec5415808896aec1e).
+      cost:
+        wall_time: "about one day"
+        spend_usd: "subscription-based"
+        hardware: "local machine"
+      prompting_notes: "Natural-language instructions in Spanish, directed by the author."
+  spend_usd: "subscription-based"
+  notes: >-
+    The result was chosen by the human author; the Lean proofs are AI-generated and mechanically
+    verified: no sorry, axioms limited to propext, Classical.choice and Quot.sound, identical
+    elaborated statements and definitions in the Challenge and the Solution.
+
+fidelity:
+  divergences: >-
+    (a) Graphs are Mathlib's SimpleGraph on a finite vertex type V : Type; the number of edges is
+    Nat.card G.edgeSet and the number of edges of G[W] is Nat.card (G.induce W).edgeSet.
+    (b) k-critical is the paper's definition with proper subgraphs as G.Subgraph different from
+    ⊤ (vertices or edges removed). (c) The ceiling is taken in ℚ (Int.ceil); the integer form
+    is also stated. (d) Theorem 5 is stated without the algorithm and its running time.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "Claude Opus 5.5 (AI agent in Claude Code, acting for the author)"
+  notes: >-
+    Agent review by Claude Opus 5.5, separate from the mechanical verification: the statements
+    were checked against the paper (the bound F(k, n) of (9)) and on small cases (K_4 has 6 edges
+    and 2·3·6 = 36 = 5·2·4 - 4; K_k attains the bound for every k; K_1 is 1-critical). The gaps
+    listed under sources were filled. No independent human review has been performed.
+
+alignment:
+  namespace: "KYGeneralThm"
+  statements:
+    - {source: "Theorem 3 (integer form)", lean: "KYGeneralThm.kostochka_yancey_int", module: "KYGeneralChallenge", status: "proved"}
+    - {source: "Theorem 3", lean: "KYGeneralThm.kostochka_yancey", module: "KYGeneralChallenge", status: "proved"}
+    - {source: "Theorem 5 (existence of the (k-1)-colouring)", lean: "KYGeneralThm.colorable_of_sparse", module: "KYGeneralChallenge", status: "proved"}
+    - {source: "Theorem 37, case n = k (K_k is k-critical)", lean: "KYGeneralThm.isCritical_top", module: "KYGeneralChallenge", status: "proved"}
+    - {source: "Theorem 37, case n = k (equality)", lean: "KYGeneralThm.top_attains", module: "KYGeneralChallenge", status: "proved"}
+
+acknowledgements: >-
+  Mathlib and the Lean community.

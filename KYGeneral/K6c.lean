@@ -38,7 +38,7 @@ lemma c0_le_one (hk : 3 ≤ k) : 2 / ((k : ℚ) - 1) ≤ 1 := by
 
 lemma c0_mul (hk : 2 ≤ k) : 2 / ((k : ℚ) - 1) * ((k : ℚ) - 1) = 2 := by
   have : (2 : ℚ) ≤ k := by exact_mod_cast hk
-  field_simp
+  exact div_mul_cancel₀ (2 : ℚ) (ne_of_gt (by linarith : (0 : ℚ) < (k : ℚ) - 1))
 
 /-- The value of `tau1 w v` when the rule applies. -/
 lemma tau1_eq {w v : V} (hw : k + 1 ≤ nb G w univ) (hv : nb G v univ = k - 1) (hwv : G.Adj w v) :
@@ -151,14 +151,15 @@ theorem MinCx.fch_L1 (hG : MinCx k G) (hk6 : 6 ≤ k) {v : V} (hv : nb G v univ 
         have hd : ((k + 1 : ℕ) : ℚ) ≤ nb G w univ := by exact_mod_cast hwd
         push_cast at hd
         have hlowq : ((nb G w (lowS k G) : ℕ) : ℚ) ≤ (nb G w univ : ℚ) - k + 3 := by
-          have : nb G w (lowS k G) + 3 ≤ nb G w univ + k - k := by omega
-          have : ((nb G w (lowS k G) + (k - 1 - 1 - 1) : ℕ) : ℚ) ≤ nb G w univ := by
-            exact_mod_cast hlow
-          push_cast [show 3 ≤ k by omega] at this
+          have h3 : nb G w (lowS k G) + k ≤ nb G w univ + 3 := by omega
+          have : ((nb G w (lowS k G) + k : ℕ) : ℚ) ≤ ((nb G w univ + 3 : ℕ) : ℚ) := by
+            exact_mod_cast h3
+          push_cast at this
           linarith
         apply quot_ge (by exact_mod_cast hpos) hlowq (by linarith)
         rw [div_mul_eq_mul_div, div_le_iff₀ (by norm_num)]
-        nlinarith
+        nlinarith [mul_nonneg (by linarith : (0 : ℚ) ≤ (nb G w univ : ℚ) - k - 1)
+          (by linarith : (0 : ℚ) ≤ 3 - 2 / ((k : ℚ) - 1))]
       have hin := inn_ge (k := k) (G := G) (by omega) v Y
       have hsumY : (#Y : ℚ) * ((1 + (2 / ((k : ℚ) - 1))) / 4) ≤ ∑ w ∈ Y, tau1 k G w v := by
         rw [← nsmul_eq_mul, ← sum_const]; exact sum_le_sum hYbound
@@ -214,11 +215,11 @@ theorem MinCx.fch_L1 (hG : MinCx k G) (hk6 : 6 ≤ k) {v : V} (hv : nb G v univ 
         have hdq : ((k - 1 + t : ℕ) : ℚ) ≤ nb G w univ := by exact_mod_cast hwd
         push_cast [show 1 ≤ k by omega] at hdq
         have hlowq : ((nb G w (lowS k G) : ℕ) : ℚ) ≤ (nb G w univ : ℚ) - k + 2 + t := by
-          have : ((nb G w (lowS k G) + (k - 1 - t - 1) : ℕ) : ℚ) ≤ nb G w univ := by
-            exact_mod_cast hlow
           have h2t : 2 * t ≤ k - 1 := h20
-          push_cast [show 1 ≤ k by omega, show t + 1 ≤ k - 1 by omega, show t ≤ k - 1 by omega]
-            at this
+          have h3 : nb G w (lowS k G) + k ≤ nb G w univ + 2 + t := by omega
+          have : ((nb G w (lowS k G) + k : ℕ) : ℚ) ≤ ((nb G w univ + 2 + t : ℕ) : ℚ) := by
+            exact_mod_cast h3
+          push_cast at this
           linarith
         have ht2q : (2 : ℚ) ≤ t := by exact_mod_cast ht2
         apply quot_ge (by exact_mod_cast hpos) hlowq (by linarith)
@@ -312,7 +313,7 @@ theorem MinCx.fch_L1 (hG : MinCx k G) (hk6 : 6 ≤ k) {v : V} (hv : nb G v univ 
         push Not at hc
         have hTk : k - 1 ≤ #T := by omega
         obtain ⟨Y, hvY, hYT, hYc⟩ := exists_subsuperset_card_eq (singleton_subset_iff.2 hvT)
-          (by simp; omega : #({v} : Finset V) ≤ k - 1) hTk
+          (by rw [card_singleton]; omega : #({v} : Finset V) ≤ k - 1) hTk
         apply hInK
         refine ⟨Y, ⟨hYc, ?_⟩, singleton_subset_iff.1 hvY⟩
         intro a ha b hb hab
@@ -416,7 +417,7 @@ theorem MinCx.false6 (hG : MinCx k G) (hk6 : 6 ≤ k) : False := by
         rw [← nsmul_eq_mul, ← sum_const]; exact sum_le_sum hb
       have hcnt : #H1n + nb G v H0 = k - 1 := by
         have h1 : nb G v H0 = #((univ.filter (G.Adj v)).filter fun w => nb G w univ = k) := by
-          rw [nb_eq_card]; congr 1; ext w; simp [H0, and_comm]
+          rw [nb_eq_card]; refine congrArg Finset.card ?_; ext w; simp [H0, and_comm]
         have h2 := card_filter_add_card_filter_not (s := univ.filter (G.Adj v))
           (fun w => nb G w univ = k)
         have h3 : (univ.filter (G.Adj v)).filter (fun w => ¬ nb G w univ = k) = H1n := by
@@ -457,7 +458,7 @@ theorem MinCx.false6 (hG : MinCx k G) (hk6 : 6 ≤ k) : False := by
   rw [sum_fch] at hsum
   simp only [sum_add_distrib, sum_const, card_univ, nsmul_eq_mul] at hsum
   have e1 : ∑ v : V, (if v ∈ H0 then (2 / ((k : ℚ) - 1)) else 0) = #H0 * (2 / ((k : ℚ) - 1)) := by
-    rw [← sum_filter, sum_const, nsmul_eq_mul]; congr 2; ext v; simp
+    rw [← sum_filter, filter_mem_eq_inter, univ_inter, sum_const, nsmul_eq_mul]
   have e2 : ∑ v : V, (if v ∈ L0 then (2 / ((k : ℚ) - 1)) - (nb G v H0 : ℚ) / ((k : ℚ) - 1) else 0) =
       #L0 * (2 / ((k : ℚ) - 1)) - (cross G L0 H0 : ℚ) / ((k : ℚ) - 1) := by
     rw [← sum_filter, sum_sub_distrib, sum_const, nsmul_eq_mul, ← sum_div]
