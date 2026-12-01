@@ -1,28 +1,4 @@
-jobassign pid=18568 limit=10000MB: ok
-=== KYGeneral.K6c 09:13:30
-  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
-  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
-  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+jobassign pid=1924 limit=10000MB: ok
+=== KYGeneralSolution 09:19:08
 exit 0
-=== KYGeneral.Main 09:14:22
-  [Fintype V]
-  omit [Fintype V] in theorem ...
-KYGeneral/Main.lean:55:74: error: Type mismatch
-  mem_univ v
-has type
-  v ∈ univ
-but is expected to have type
-  v ∈ (univ.erase v).erase v
-KYGeneral/Main.lean:62:20: error(lean.invalidField): Invalid field notation: Field projection operates on types of the form `C ...` where C is a constant. The expression
-  SimpleGraph.deleteEdges_le ?m.205 ?m.208
-has type `?m.204.1 ?m.206 ?m.207` which does not have the necessary form.
-exit 1
-FAILED KYGeneral.Main
+ALLOK

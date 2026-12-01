@@ -42,7 +42,7 @@ lemma vcrit_of_isCritical {V : Type} [Fintype V] {G : SimpleGraph V} {k : ℕ}
     (fun {a b} hab => c.valid (by simpa [hH] using hab))⟩
 
 lemma natCard_edgeSet {V : Type} [Fintype V] (G : SimpleGraph V) :
-    Nat.card G.edgeSet = G.edgeSet.ncard := Set.Nat.card_coe_set_eq _
+    Nat.card G.edgeSet = G.edgeSet.ncard := Nat.card_coe_set_eq _
 
 /-- **Kostochka–Yancey, Theorem 3** (integer form). -/
 theorem kostochka_yancey_int {V : Type} [Fintype V] (G : SimpleGraph V) (k : ℕ) (hk : 4 ≤ k)
@@ -85,6 +85,10 @@ theorem colorable_of_sparse {V : Type} [Fintype V] (G : SimpleGraph V) (k : ℕ)
   rw [natCard_edgeSet] at this
   unfold cA thr at hpot
   push_cast at hpot
+  have hX : ((k : ℤ) - 2) * ((k : ℤ) + 1) * (#S : ℤ) - ((k : ℤ) - 1) *
+      (2 * (((G.induce (S : Set V)).edgeSet.ncard : ℕ) : ℤ)) ≤ (k : ℤ) * ((k : ℤ) - 3) := hpot
+  have hY : (k : ℤ) * ((k : ℤ) - 3) < ((k : ℤ) - 2) * ((k : ℤ) + 1) * (#S : ℤ) -
+      2 * ((k : ℤ) - 1) * (((G.induce (S : Set V)).edgeSet.ncard : ℕ) : ℤ) := this
   linarith
 
 /-- The complete graph `K_k` is `k`-critical (for `k ≥ 1`). -/
@@ -126,7 +130,6 @@ theorem isCritical_top (k : ℕ) (hk : 1 ≤ k) : IsCritical (⊤ : SimpleGraph 
       have hxy' : H.Adj x.1 y.1 := hxy
       have hne : x.1 ≠ y.1 := H.adj_sub hxy' |>.ne
       intro he
-      simp only at he
       by_cases hx : x.1 = b <;> by_cases hy : y.1 = b
       · exact hne (hx.trans hy.symm)
       · rw [hx, hψb] at he

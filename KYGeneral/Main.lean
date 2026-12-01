@@ -52,14 +52,18 @@ theorem edges_four {G : SimpleGraph V} (hG : VCrit 4 G) :
     exact Nat.find_min hex (hHn ▸ h2) ⟨H', h1, hc, rfl⟩
   have hcrit : Grotzsch.IsCritical4 H := by
     refine ⟨hHc, fun v => ?_, fun e he => ?_⟩
-    · have hne : univ.erase v ≠ univ := fun h => notMem_erase v univ (h ▸ mem_univ v)
+    · have hne : univ.erase v ≠ univ := by
+        intro h
+        have := mem_univ v
+        rw [← h] at this
+        exact notMem_erase v univ this
       obtain ⟨φ, hφ⟩ := (colorable_induce_iff G (by norm_num) _).1 (hG.2 _ hne)
       have hset : ({w | w ≠ v} : Set V) = ((univ.erase v : Finset V) : Set V) := by
         ext w; simp
       rw [hset]
       exact (colorable_induce_iff H (by norm_num) _).2 ⟨φ, fun a ha b hb hab =>
         hφ a ha b hb (hHG hab)⟩
-    · apply hmin _ ((SimpleGraph.deleteEdges_le _ _).trans hHG)
+    · apply hmin _ (le_trans (SimpleGraph.deleteEdges_le (G := H) {e}) hHG)
       apply Set.ncard_lt_ncard _ (Set.toFinite _)
       rw [SimpleGraph.edgeSet_deleteEdges]
       exact Set.sdiff_singleton_ssubset.2 he
